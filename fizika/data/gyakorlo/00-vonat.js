@@ -1,0 +1,6 @@
+/* Vonat 100: a ZH előtti utolsó kör. Mind a 48 volt ZH-elméleti kérdés (kifejtős)
+   és fejezetenként a legfontosabb kvízkérdések (52): elöl a ZH-ból és a puskából jövők. Útvonal: #/gyakorlo/vonat */
+window.FIZ_GYAK_VONAT = [
+  "3a-ny01", "3a-ny02", "3b-ny01", "3b-ny02", "3b-ny03", "3b-ny04", "4-ny01", "4-ny02", "4-ny03", "4-ny04", "4-ny05", "4-ny06", "5-ny01", "5-ny02", "5-ny03", "5-ny04", "5-ny05", "5-ny06", "6-ny01", "6-ny02", "6-ny03", "6-ny04", "6-ny05", "6-ny06", "7-ny01", "7-ny02", "7-ny03", "7-ny04", "7-ny05", "7-ny06", "8-ny01", "8-ny02", "8-ny03", "8-ny04", "8-ny05", "9-ny01", "9-ny02", "9-ny03", "9-ny04", "9-ny05", "9-ny06", "9-ny07", "10-ny01", "10-ny02", "10-ny03", "10-ny04", "10-ny05", "10-ny06",
+  "4-mc02", "4-mc05", "4-mc18", "4-mc32", "4-ih01", "4-ih08", "5-mc01", "5-mc04", "5-mc05", "5-mc16", "5-ih06", "5-ih09", "6-mc06", "6-mc08", "6-mc09", "6-mc18", "6-ih06", "6-ih12", "7-mc17", "7-mc18", "7-mc26", "7-mc35", "7-ih10", "8-mc05", "8-mc07", "8-mc08", "8-mc15", "8-ih08", "8-ih01", "9-mc02", "9-mc32", "9-mc37", "9-mc25", "9-ih01", "10-mc12", "10-mc43", "10-mc04", "10-mc27", "10-ih04", "10-ih07", "3a-mc05", "3a-mc20", "3a-mc22", "3a-ih01", "3b-mc29", "3b-mc11", "3b-mc12", "3b-mc13", "3b-ih11", "6a-mc10", "6a-mc01", "6a-ih01"
+];

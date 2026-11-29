@@ -534,3 +534,18 @@ details[open] > summary .chev { transform: rotate(90deg); }
   .gy-q { font-size: 21px; }
   .gy-old { min-height: 0; }
 }
+.gy-vonat { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 32px; background: var(--accent); color: var(--on-accent); border-color: transparent; text-decoration: none; --tc: var(--on-accent); }
+.gy-vonat-sz { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.gy-vonat .k { font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.gy-vonat .t { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 5vw, 56px); line-height: 1; letter-spacing: -.03em; }
+.gy-vonat .d { font-size: 16px; line-height: 1.5; max-width: 62ch; opacity: .92; }
+.gy-vonat-st { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; line-height: 1.35; text-align: center; opacity: .95; }
+.gy-vonat .ring .bg { stroke: color-mix(in srgb, var(--on-accent) 25%, transparent); }
+.gy-vonat .ring b { color: var(--on-accent); }
+@media (max-width: 640px) {
+  .gy-vonat { grid-template-columns: 1fr; padding: 24px; }
+  .gy-vonat-st { flex-direction: row; text-align: left; }
+  .gy-vonat-st .ring.big { width: 84px; height: 84px; }
+  .gy-vonat-st .ring.big circle { stroke-width: 10; }
+  .gy-vonat-st .ring.big b { font-size: 24px; }
+}

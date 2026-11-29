@@ -11,7 +11,14 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
 
   const TIPNEV = { mc: 'Feleletválasztós', ih: 'Igaz vagy hamis?', ny: 'Kifejtős', pb: 'Párbaj' };
-  const KVIZ_DB = 20, KIF_DB = 12, PB_DB = 3, ZH_DB = 5;
+  const KVIZ_DB = 20, KIF_DB = 12, PB_DB = 3, ZH_DB = 5, VONAT_DB = 20;
+  /* Vonat 100: rögzített válogatás (data/gyakorlo/00-vonat.js) */
+  const VONAT = (window.FIZ_GYAK_VONAT || []).map((id) => GYAK.find((k) => k.id === id)).filter(Boolean);
+  const vonatStat = () => {
+    const lat = VONAT.filter((k) => allapot(k.id)).length;
+    const megy = VONAT.filter((k) => (allapot(k.id) || {}).u >= 1).length;
+    return { n: VONAT.length, lat, megy, pct: VONAT.length ? Math.round((megy / VONAT.length) * 100) : 0 };
+  };
 
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const all = (t) => (t && t.length ? GYAK.filter((k) => t.includes(k.t)) : GYAK);
@@ -52,6 +59,7 @@
     }
     if (mod === 'parbaj') return ses(h, parbajKor, { cim: 'Párbaj', lista: valogat(all(t).filter((k) => k.tip === 'pb'), PB_DB) });
     if (mod === 'zh') return ses(h, zhKor, { cim: 'Elméleti próba-ZH', lista: zhSor(t) });
+    if (mod === 'vonat') return ses(h, vegyesKor, { cim: 'Vonat 100', lista: valogat(VONAT, VONAT_DB) });
     return h.view404();
   }
 
@@ -86,6 +94,15 @@
         <p class="eyebrow">Elmélet · hogy ne tudjanak megfogni</p><h1 class="h1 word-rise">Gyakorló</h1>
         <p class="lead reveal">${osszes.ossz} elméleti kérdés és állítás a diákból és a tanár próba-ZH-iból. A ZH első öt kérdése elmélet: itt addig kérdezed ki magad, amíg minden fejezetből megy.</p>
       </section>
+      ${VONAT.length ? (() => { const v = vonatStat(); return `<section style="padding-top:0">
+        <a class="card gy-vonat reveal" href="#/gyakorlo/vonat">
+          <div class="gy-vonat-sz"><span class="k">Kevés időd van? Ezt csináld.</span>
+            <span class="t">Vonat 100</span>
+            <span class="d">A ${v.n} legfontosabb kérdés: mind a 48 volt ZH-elméleti kérdés és fejezetenként a legtöbbször kérdezett csapdák. ${VONAT_DB}-as körök, telefonon gépelés nélkül. A kifejtősnél fejben válaszolsz, aztán megnézed a mintát.</span>
+            <span class="btn inv sm" style="align-self:flex-start">${!v.lat ? 'Indítás' : v.lat < v.n ? 'Következő ' + VONAT_DB : v.megy < v.n ? 'Hibák újra' : 'Még egy kör'} ${I.arrow}</span></div>
+          <div class="gy-vonat-st">${FX.ring(v.pct, `<b>${v.megy}</b>`, true)}<span>ment a ${v.n}-ból<br>${v.lat} már volt</span></div>
+        </a>
+      </section>`; })() : ''}
       <section class="bento">
         <div class="card stat reveal" style="--tc:var(--ok)"><span class="k">Tudás${szukit}</span>
           <div class="mid">${FX.ring(st.pct, `<b>${st.pct}%</b>`, true)}<div><span class="v2">${st.megy} <small>/ ${st.ossz}</small></span><br><span class="s">tétel ment legutóbb</span></div></div></div>
@@ -254,6 +271,147 @@
     draw();
   }
 
+  /* Mintaválasz + kipipálható kulcspontok + 0 / 0,5 / 1 pont (kifejtős, próba-ZH, Vonat 100) */
+  function mintaMutat(h, m, k, ertekel) {
+    m.innerHTML = `<div class="q-magy gy-minta"><span class="lab">Mintaválasz</span><div class="gy-v">${k.v}</div>${forras(h, k)}</div>
+      <div class="gy-kulcs"><span class="lab">Ezekért jár a pont. Pipáld ki, ami benne volt a válaszodban:</span>
+        ${k.kulcs.map((x, j) => `<button class="gy-k" data-k="${j}" aria-pressed="false"><i></i><span>${x}</span></button>`).join('')}</div>
+      <div class="rate gy-rate"><button class="r0" data-r="0">Nem ment<small>0 pont</small></button><button class="r1" data-r="0.5">Félig<small>0,5 pont</small></button><button class="r2" data-r="1">Megvolt<small>1 pont</small></button></div>`;
+    window.FIZ.render(m);
+    m.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      b.classList.toggle('on', on);
+      /* javaslat a kipipált kulcspontok aránya alapján */
+      const db = m.querySelectorAll('.gy-k.on').length, n = k.kulcs.length;
+      const jav = db === n ? '1' : db ? '0.5' : '0';
+      m.querySelectorAll('[data-r]').forEach((r) => r.classList.toggle('jav', r.dataset.r === jav));
+    }));
+    m.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => ertekel(+b.dataset.r)));
+    m.querySelector('.gy-minta').scrollIntoView({ block: 'nearest', behavior: window.FIZ.reduce ? 'auto' : 'smooth' });
+  }
+
+  /* ——— Vonat 100: kvíz és kifejtős vegyesen, gépelés nélkül ——— */
+  function vegyesKor(el, o, h) {
+    const { I } = h;
+    const qs = o.lista;
+    if (!qs.length) return urest(el, o, h);
+    const pontok = [];
+    let i = 0, kesz = false, vege = false, jelolt = new Set(), sor = [];
+    const draw = () => {
+      if (i >= qs.length) return osszegzes();
+      const k = qs[i], t = h.tema(k.t);
+      kesz = false; jelolt = new Set();
+      el.style.setProperty('--c', t ? t.szin : '');
+      if (k.tip === 'ny') {
+        el.innerHTML = `${h.sessTop(o, i, qs.length)}
+          <div class="q-card">${temaFej(h, k)}<h2 class="gy-q">${k.q}</h2>
+            <p class="q-k">Mondd el magadban, mi a válasz. Aztán nézd meg a mintát, és pontozd magad.</p>
+            <button class="btn" data-mutat style="align-self:flex-start">Mintaválasz ${I.arrow}</button>
+            <div data-minta style="display:contents"></div></div>
+          <p class="kbd no-print">Enter: minta · 1, 2, 3: értékelés · Esc: kilép</p>`;
+        window.FIZ.render(el);
+        el.querySelector('[data-mutat]').onclick = mutat;
+        return;
+      }
+      let opts;
+      if (k.tip === 'ih') { sor = [true, false]; opts = ['Igaz', 'Hamis']; }
+      else { sor = shuffle(k.o.map((_, j) => j)); opts = sor.map((j) => k.o[j]); }
+      const tobb = k.tip === 'mc' && k.a.length > 1;
+      el.innerHTML = `${h.sessTop(o, i, qs.length)}
+        <div class="q-card">${temaFej(h, k)}<h2 class="gy-q">${k.q}</h2>${tobb ? '<p class="q-k">Több jó válasz is van. Jelöld be mindet, aztán ellenőrizd.</p>' : ''}
+          <div class="q-opts${k.tip === 'ih' ? ' gy-ih' : ''}" role="group" aria-label="Válaszok">${opts.map((op, j) => `<button class="q-opt" data-o="${j}"><span class="n">${j + 1}</span><span class="o">${op}</span></button>`).join('')}</div>
+          ${tobb ? '<button class="btn" data-ell style="align-self:flex-start">Ellenőrzés</button>' : ''}
+          <div data-magy aria-live="polite" style="display:contents"></div></div>
+        <p class="kbd no-print">1–${opts.length}: válasz · Enter: tovább · Esc: kilép</p>`;
+      window.FIZ.render(el);
+      el.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => valaszt(+b.dataset.o)));
+      const ell = el.querySelector('[data-ell]');
+      if (ell) ell.onclick = ellenoriz;
+    };
+    const joE = (k, j) => (k.tip === 'ih' ? sor[j] === k.a : k.a.includes(sor[j]));
+    const valaszt = (j) => {
+      if (kesz || vege) return;
+      const k = qs[i];
+      if (k.tip === 'mc' && k.a.length > 1) {
+        jelolt.has(j) ? jelolt.delete(j) : jelolt.add(j);
+        el.querySelector(`[data-o="${j}"]`).classList.toggle('sel', jelolt.has(j));
+        return;
+      }
+      jelolt = new Set([j]);
+      ellenoriz();
+    };
+    const ellenoriz = () => {
+      if (kesz || vege || !jelolt.size) return;
+      const k = qs[i];
+      kesz = true;
+      const jo = [...Array(sor.length).keys()].every((j) => joE(k, j) === jelolt.has(j));
+      jelol(k.id, jo ? 1 : 0);
+      pontok.push({ k, p: jo ? 1 : 0 });
+      el.querySelectorAll('[data-o]').forEach((b) => {
+        const j = +b.dataset.o;
+        b.disabled = true;
+        b.classList.remove('sel');
+        b.classList.add(joE(k, j) ? 'jo' : jelolt.has(j) ? 'rossz' : 'halv');
+      });
+      const ell = el.querySelector('[data-ell]'); if (ell) ell.remove();
+      const m = el.querySelector('[data-magy]');
+      const ihSzo = k.tip === 'ih' ? ` Az állítás <b>${k.a ? 'igaz' : 'hamis'}</b>.` : '';
+      m.innerHTML = `<div class="q-magy"><span class="v ${jo ? 'jo' : 'rossz'}">${jo ? 'Jó válasz.' : 'Nem ez volt.'}${ihSzo}</span><div class="tx gy-x">${k.x}</div>${forras(h, k)}</div>
+        <button class="btn" data-next style="align-self:flex-end">${i < qs.length - 1 ? 'Tovább' : 'Eredmény'} ${I.arrow}</button>`;
+      window.FIZ.render(m);
+      const nb = el.querySelector('[data-next]');
+      nb.onclick = tovabb;
+      nb.focus({ preventScroll: true });
+      nb.scrollIntoView({ block: 'nearest', behavior: window.FIZ.reduce ? 'auto' : 'smooth' });
+    };
+    const mutat = () => {
+      if (kesz || vege) return;
+      kesz = true;
+      el.querySelector('[data-mutat]').remove();
+      mintaMutat(h, el.querySelector('[data-minta]'), qs[i], ertekel);
+    };
+    const ertekel = (p) => {
+      if (!kesz || vege) return;
+      const k = qs[i];
+      jelol(k.id, p);
+      pontok.push({ k, p });
+      tovabb();
+    };
+    const tovabb = () => { if (!kesz) return; i++; draw(); window.scrollTo(0, 0); };
+    const osszegzes = () => {
+      vege = true;
+      const n = qs.length, ossz = pontok.reduce((s, x) => s + x.p, 0), v = vonatStat();
+      const jo = ossz === n;
+      el.style.setProperty('--c', '');
+      el.innerHTML = `${h.sessTop(o, n, n)}<div class="res">
+        <p class="eyebrow">Kör vége</p>
+        <div class="big" style="color:${jo ? 'var(--ok)' : 'var(--fg)'}">${fmt(ossz)}<small> / ${n}</small></div>
+        <p class="lead">A ${v.n}-ból eddig ${v.lat} volt, ${v.megy} ment. ${v.lat < v.n ? 'A következő kör először a mostani hibákat hozza, aztán újakat.' : 'Mind megvolt egyszer. Most a hibák jönnek vissza.'}</p>
+        ${hibaLista(h, pontok.filter((x) => x.p < 1).map((x) => x.k))}
+        <div class="row" style="justify-content:center"><button class="btn" data-again>Következő ${VONAT_DB}</button><a class="btn ghost" href="#/gyakorlo">Vissza</a></div></div>`;
+      window.FIZ.render(el);
+      if (jo) FX.confetti(140);
+    };
+    billentyu(h, (e) => {
+      if (e.key === 'Escape') { location.hash = o.vissza; return; }
+      if (vege) return;
+      const k = qs[i];
+      if (k.tip === 'ny') {
+        if (!kesz && e.key === 'Enter') { e.preventDefault(); mutat(); }
+        else if (kesz && ['1', '2', '3'].includes(e.key)) ertekel([0, 0.5, 1][+e.key - 1]);
+        return;
+      }
+      if (!kesz && /^[1-5]$/.test(e.key) && +e.key <= sor.length) valaszt(+e.key - 1);
+      else if (!kesz && e.key === 'Enter' && k.tip === 'mc' && k.a.length > 1) { e.preventDefault(); ellenoriz(); }
+      else if (kesz && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) {
+        if (e.key !== 'ArrowRight' && e.target.closest && e.target.closest('button, a')) return;
+        e.preventDefault(); tovabb();
+      }
+    });
+    draw();
+  }
+
   /* ——— Kifejtős (és a próba-ZH ugyanígy, csak pontozva) ——— */
   function kifejtosKor(el, o, h) { kifejtos(el, o, h, false); }
   function zhKor(el, o, h) { kifejtos(el, o, h, true); }
@@ -285,23 +443,7 @@
       el.querySelector('[data-mutat]').remove();
       const ta = el.querySelector('[data-iras]');
       ta.readOnly = true;
-      const m = el.querySelector('[data-minta]');
-      m.innerHTML = `<div class="q-magy gy-minta"><span class="lab">Mintaválasz</span><div class="gy-v">${k.v}</div>${forras(h, k)}</div>
-        <div class="gy-kulcs"><span class="lab">Ezekért jár a pont. Pipáld ki, ami benne volt a válaszodban:</span>
-          ${k.kulcs.map((x, j) => `<button class="gy-k" data-k="${j}" aria-pressed="false"><i></i><span>${x}</span></button>`).join('')}</div>
-        <div class="rate gy-rate"><button class="r0" data-r="0">Nem ment<small>0 pont</small></button><button class="r1" data-r="0.5">Félig<small>0,5 pont</small></button><button class="r2" data-r="1">Megvolt<small>1 pont</small></button></div>`;
-      window.FIZ.render(m);
-      m.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => {
-        const on = b.getAttribute('aria-pressed') !== 'true';
-        b.setAttribute('aria-pressed', on);
-        b.classList.toggle('on', on);
-        /* javaslat a kipipált kulcspontok aránya alapján */
-        const db = m.querySelectorAll('.gy-k.on').length, n = k.kulcs.length;
-        const jav = db === n ? '1' : db ? '0.5' : '0';
-        m.querySelectorAll('[data-r]').forEach((r) => r.classList.toggle('jav', r.dataset.r === jav));
-      }));
-      m.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => ertekel(+b.dataset.r)));
-      m.querySelector('.gy-minta').scrollIntoView({ block: 'nearest', behavior: window.FIZ.reduce ? 'auto' : 'smooth' });
+      mintaMutat(h, el.querySelector('[data-minta]'), k, ertekel);
     };
     const ertekel = (p) => {
       if (!lat || vege) return;

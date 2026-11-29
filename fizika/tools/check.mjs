@@ -182,6 +182,10 @@ GYAK.forEach((k, i) => {
     (k.s || []).forEach((s) => { if (!Array.isArray(s) || !s[0] || !['a', 'b'].includes(s[1])) hibak.push(`${h}: állítás: [szöveg, 'a'|'b', miért?]`); else { html(s[0], h); html(s[2], h); } });
   }
 });
+// Vonat 100: létező, nem párbaj kérdések, ismétlés nélkül
+const VONAT = W.FIZ_GYAK_VONAT || [];
+if (new Set(VONAT).size !== VONAT.length) hibak.push('vonat: ismétlődő id');
+VONAT.forEach((id) => { const k = GYAK.find((x) => x.id === id); if (!k || k.tip === 'pb') hibak.push(`vonat: nincs ilyen (nem párbaj) kérdés: ${id}`); });
 
 if (hibak.length) { console.log(hibak.join('\n')); console.log(`HIBA: ${hibak.length}`); process.exit(1); }
-console.log(`OK: ${LECKEK.length} lecke, ${kepletDb} képlet, ${PUSKA.length} puska-képlet, ${Object.keys(ABRAK).length} ábra, ${Object.keys(VIDEOK).length} videó · roadmap: ${ROAD.length} állomás, ${elmDb} elméleti kérdés, ${felDb} levezetés, ${gyDb} gyakorló · elmélet gyakorló: ${gyDb2.mc} feleletválasztós, ${gyDb2.ih} igaz-hamis, ${gyDb2.ny} kifejtős, ${gyDb2.pb} párbaj`);
+console.log(`OK: ${LECKEK.length} lecke, ${kepletDb} képlet, ${PUSKA.length} puska-képlet, ${Object.keys(ABRAK).length} ábra, ${Object.keys(VIDEOK).length} videó · roadmap: ${ROAD.length} állomás, ${elmDb} elméleti kérdés, ${felDb} levezetés, ${gyDb} gyakorló · elmélet gyakorló: ${gyDb2.mc} feleletválasztós, ${gyDb2.ih} igaz-hamis, ${gyDb2.ny} kifejtős, ${gyDb2.pb} párbaj, vonat: ${VONAT.length}`);
