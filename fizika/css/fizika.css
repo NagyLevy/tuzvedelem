@@ -492,3 +492,45 @@ details[open] > summary .chev { transform: rotate(90deg); }
   .rm-day .dfej b { font-size: 21px; }
 }
 @media print { [data-rjel], [data-rreset] { display: none !important; } }
+
+/* ——— Elmélet gyakorló ——— */
+.gy-szuk { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--dim); }
+.gy-sel { gap: 10px; }
+.gy-sel .chip b { color: var(--c); font-family: var(--display); }
+.gy-sel .chip.on b { color: var(--fg); }
+.gy-q { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3vw, 30px); line-height: 1.22; letter-spacing: -.022em; overflow-wrap: anywhere; }
+.gy-q .katex { font-size: 1em; }
+.q-card .eyebrow .pill { margin-left: 6px; vertical-align: 1px; text-transform: none; letter-spacing: 0; }
+.q-opts.gy-ih { grid-template-columns: 1fr 1fr; }
+.q-opts.gy-ih .q-opt { justify-content: center; font-weight: 650; font-size: 18px; }
+.q-opt.sel { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); }
+.q-opt.sel .n { background: var(--c); color: #000; }
+.gy-x { color: var(--fg2) !important; font-size: 16px !important; }
+.gy-x b, .gy-v b { color: var(--fg); }
+.gy-src { font-size: 13px; color: var(--dim); }
+.gy-iras { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
+.gy-iras textarea { width: 100%; min-height: 104px; resize: vertical; padding: 14px 16px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--card2); color: var(--fg); font: inherit; font-size: 16px; line-height: 1.5; }
+.gy-iras textarea:focus { outline: 2px solid color-mix(in srgb, var(--c) 60%, transparent); outline-offset: 1px; }
+.gy-iras textarea[readonly] { opacity: .8; }
+.gy-minta .lab, .gy-kulcs .lab { font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.gy-minta .lab { color: var(--ok); }
+.gy-minta { border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); background: color-mix(in srgb, var(--ok) 7%, var(--card2)); }
+.gy-v { font-size: 17px; line-height: 1.55; color: var(--fg2); overflow-x: auto; overflow-y: hidden; }
+.gy-kulcs { display: flex; flex-direction: column; gap: 8px; animation: cardIn .45s var(--ease); }
+.gy-k { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-size: 16px; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+.gy-k i { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line2); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.gy-k.on { border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 10%, var(--card)); }
+.gy-k.on i { background: var(--ok); border-color: var(--ok); }
+.gy-k.on i::after { content: ""; width: 6px; height: 11px; border: solid #000; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+.sess.gy-sess .rate.gy-rate { opacity: 1; visibility: visible; pointer-events: auto; transform: none; animation: cardIn .45s var(--ease); }
+.gy-rate button.jav { border-color: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.gy-pb { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.gy-old { align-items: flex-start; min-height: 96px; }
+.gy-old .o { display: flex; flex-direction: column; gap: 4px; }
+.gy-old .o b { font-size: 18px; }
+.gy-old .o small { font-size: 14px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 640px) {
+  .gy-pb { grid-template-columns: 1fr; }
+  .gy-q { font-size: 21px; }
+  .gy-old { min-height: 0; }
+}

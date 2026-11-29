@@ -149,5 +149,39 @@ ROAD.forEach((s) => {
   });
 });
 
+// Elmélet gyakorló: feleletválasztós (mc), igaz-hamis (ih), kifejtős (ny), párbaj (pb)
+readdirSync(path.join(root, 'data/gyakorlo')).filter((f) => f.endsWith('.js')).sort().forEach((f) => load('data/gyakorlo/' + f));
+const GYAK = W.FIZ_GYAK || [];
+const gyDb2 = { mc: 0, ih: 0, ny: 0, pb: 0 };
+const gyIds = new Set();
+GYAK.forEach((k, i) => {
+  const h = `gyakorló ${k.id || '#' + (i + 1)}`;
+  if (!k.id || gyIds.has(k.id)) hibak.push(`${h}: hiányzó vagy ismétlődő id`);
+  gyIds.add(k.id);
+  if (!TEMAK.some((t) => t.id === k.t)) hibak.push(`${h}: nincs ilyen lecke (t): ${k.t}`);
+  if (!k.forras || typeof k.forras !== 'string') hibak.push(`${h}: forras kell`);
+  if (!(k.tip in gyDb2)) { hibak.push(`${h}: ismeretlen tip: ${k.tip}`); return; }
+  gyDb2[k.tip]++;
+  if (k.tip === 'mc') {
+    if (!k.q || !Array.isArray(k.o) || k.o.length < 3 || k.o.length > 5) hibak.push(`${h}: q és 3–5 opció kell`);
+    if (!Array.isArray(k.a) || !k.a.length || k.a.some((j) => !Number.isInteger(j) || j < 0 || j >= (k.o || []).length)) hibak.push(`${h}: a: helyes indexek tömbje kell`);
+    if (new Set(k.o || []).size !== (k.o || []).length) hibak.push(`${h}: ismétlődő opció`);
+    if (!k.x) hibak.push(`${h}: x (magyarázat) kell`);
+    html(k.q, h); (k.o || []).forEach((o) => html(o, h + ' opció')); html(k.x, h);
+  } else if (k.tip === 'ih') {
+    if (!k.q || typeof k.a !== 'boolean' || !k.x) hibak.push(`${h}: q, a (true/false), x kell`);
+    html(k.q, h); html(k.x, h);
+  } else if (k.tip === 'ny') {
+    if (!k.q || !k.v || !Array.isArray(k.kulcs) || !k.kulcs.length) hibak.push(`${h}: q, v, kulcs[] kell`);
+    html(k.q, h); html(k.v, h); (k.kulcs || []).forEach((x) => html(x, h + ' kulcs'));
+    if (k.zh !== undefined && typeof k.zh !== 'string') hibak.push(`${h}: zh szöveg legyen`);
+  } else if (k.tip === 'pb') {
+    if (!Array.isArray(k.a) || k.a.length !== 2 || !Array.isArray(k.b) || k.b.length !== 2) hibak.push(`${h}: a, b: [név, lényeg] kell`);
+    if (!Array.isArray(k.s) || k.s.length < 4) hibak.push(`${h}: legalább 4 állítás kell`);
+    [...(k.a || []), ...(k.b || [])].forEach((x) => html(x, h));
+    (k.s || []).forEach((s) => { if (!Array.isArray(s) || !s[0] || !['a', 'b'].includes(s[1])) hibak.push(`${h}: állítás: [szöveg, 'a'|'b', miért?]`); else { html(s[0], h); html(s[2], h); } });
+  }
+});
+
 if (hibak.length) { console.log(hibak.join('\n')); console.log(`HIBA: ${hibak.length}`); process.exit(1); }
-console.log(`OK: ${LECKEK.length} lecke, ${kepletDb} képlet, ${PUSKA.length} puska-képlet, ${Object.keys(ABRAK).length} ábra, ${Object.keys(VIDEOK).length} videó · roadmap: ${ROAD.length} állomás, ${elmDb} elméleti kérdés, ${felDb} levezetés, ${gyDb} gyakorló`);
+console.log(`OK: ${LECKEK.length} lecke, ${kepletDb} képlet, ${PUSKA.length} puska-képlet, ${Object.keys(ABRAK).length} ábra, ${Object.keys(VIDEOK).length} videó · roadmap: ${ROAD.length} állomás, ${elmDb} elméleti kérdés, ${felDb} levezetés, ${gyDb} gyakorló · elmélet gyakorló: ${gyDb2.mc} feleletválasztós, ${gyDb2.ih} igaz-hamis, ${gyDb2.ny} kifejtős, ${gyDb2.pb} párbaj`);

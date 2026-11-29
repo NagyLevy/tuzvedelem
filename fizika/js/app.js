@@ -1078,6 +1078,9 @@
     }
   });
 
+  /* Segédek a gyakorlo.js-nek */
+  FIZ.h = { esc, tema, I, view404, onLeave, sessTop, setColor: (c) => setColor(c) };
+
   /* Router */
   let q = {};
   function route() {
@@ -1099,6 +1102,7 @@
     else if (parts[0] === 'tanul') out = viewTanul();
     else if (parts[0] === 'kartya') out = viewKartya(parts[1]);
     else if (parts[0] === 'kviz') out = viewKviz(parts[1]);
+    else if (parts[0] === 'gyakorlo' && window.FIZ_GYAK_VIEW) out = window.FIZ_GYAK_VIEW(parts[1], q);
     else out = view404();
     paint(out);
     const tanul = ['tanul', 'kartya', 'kviz'].includes(parts[0]);

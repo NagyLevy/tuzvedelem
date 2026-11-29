@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Fizika — elméleti felkészítő</title>
-  <meta name="description" content="Klasszikus fizika ZH-felkészítő: 10 fejezet röviden, képletekkel, puska-jelöléssel, animált magyarázókkal, húzható ábrákkal, tanulókártyákkal, kvízzel és lépésenként levezetett ZH-feladatokkal." />
+  <meta name="description" content="Klasszikus fizika ZH-felkészítő: 10 fejezet röviden, képletekkel, puska-jelöléssel, animált magyarázókkal, húzható ábrákkal, tanulókártyákkal, kvízzel, elméleti gyakorlóval és lépésenként levezetett ZH-feladatokkal." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23000000'/%3E%3Cpath d='M8 32c6-14 12-14 18 0s12 14 18 0 8-10 12-5' stroke='%232997FF' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Inter+Tight:wght@500..800&family=Source+Serif+4:ital,opsz,wght@1,8..60,400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" />
-  <link rel="stylesheet" href="css/fizika.css?v=4" />
+  <link rel="stylesheet" href="css/fizika.css?v=5" />
   <script>try { var t = localStorage.getItem('fiz.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -26,6 +26,7 @@
       <a href="#/" data-nav="/">Leckék</a>
       <a href="#/roadmap" data-nav="/roadmap">Roadmap</a>
       <a href="#/tanul" data-nav="/tanul">Tanulás</a>
+      <a href="#/gyakorlo" data-nav="/gyakorlo">Gyakorló</a>
       <a href="#/videok" data-nav="/videok">Videók</a>
       <a href="#/kepletlap" data-nav="/kepletlap">Képletlap</a>
       <a href="#/puska" data-nav="/puska">Puska</a>
@@ -42,30 +43,39 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
   <!-- Sima scriptek: file://-ról is fut, szerver nélkül. Módosítás után emeld a ?v= számot. -->
-  <script src="data/temak.js?v=4"></script>
-  <script src="data/leckek/03a-lendulet.js?v=4"></script>
-  <script src="data/leckek/03b-munka-energia.js?v=4"></script>
-  <script src="data/leckek/04-rezgestan.js?v=4"></script>
-  <script src="data/leckek/05-pontrendszerek.js?v=4"></script>
-  <script src="data/leckek/06-merev-testek.js?v=4"></script>
-  <script src="data/leckek/06a-perdulet-pontrendszer.js?v=4"></script>
-  <script src="data/leckek/07-deformalhato.js?v=4"></script>
-  <script src="data/leckek/08-hullamtan.js?v=4"></script>
-  <script src="data/leckek/09-hangtan.js?v=4"></script>
-  <script src="data/leckek/10-optika.js?v=4"></script>
-  <script src="data/puska.js?v=4"></script>
-  <script src="data/roadmap/01-lendulet.js?v=4"></script>
-  <script src="data/roadmap/02-pontrendszerek.js?v=4"></script>
-  <script src="data/roadmap/03-merev.js?v=4"></script>
-  <script src="data/roadmap/04-rezgesek.js?v=4"></script>
-  <script src="data/roadmap/05-rugalmassag.js?v=4"></script>
-  <script src="data/roadmap/06-hullamtan.js?v=4"></script>
-  <script src="data/roadmap/07-hangtan.js?v=4"></script>
-  <script src="data/roadmap/08-optika.js?v=4"></script>
-  <script src="js/tanul.js?v=4"></script>
-  <script src="js/fx.js?v=4"></script>
-  <script src="js/abrak.js?v=4"></script>
-  <script src="js/videok.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="data/temak.js?v=5"></script>
+  <script src="data/leckek/03a-lendulet.js?v=5"></script>
+  <script src="data/leckek/03b-munka-energia.js?v=5"></script>
+  <script src="data/leckek/04-rezgestan.js?v=5"></script>
+  <script src="data/leckek/05-pontrendszerek.js?v=5"></script>
+  <script src="data/leckek/06-merev-testek.js?v=5"></script>
+  <script src="data/leckek/06a-perdulet-pontrendszer.js?v=5"></script>
+  <script src="data/leckek/07-deformalhato.js?v=5"></script>
+  <script src="data/leckek/08-hullamtan.js?v=5"></script>
+  <script src="data/leckek/09-hangtan.js?v=5"></script>
+  <script src="data/leckek/10-optika.js?v=5"></script>
+  <script src="data/puska.js?v=5"></script>
+  <script src="data/roadmap/01-lendulet.js?v=5"></script>
+  <script src="data/roadmap/02-pontrendszerek.js?v=5"></script>
+  <script src="data/roadmap/03-merev.js?v=5"></script>
+  <script src="data/roadmap/04-rezgesek.js?v=5"></script>
+  <script src="data/roadmap/05-rugalmassag.js?v=5"></script>
+  <script src="data/roadmap/06-hullamtan.js?v=5"></script>
+  <script src="data/roadmap/07-hangtan.js?v=5"></script>
+  <script src="data/roadmap/08-optika.js?v=5"></script>
+  <script src="data/gyakorlo/01-lendulet-energia.js?v=5"></script>
+  <script src="data/gyakorlo/02-rezgesek.js?v=5"></script>
+  <script src="data/gyakorlo/03-pontrendszerek.js?v=5"></script>
+  <script src="data/gyakorlo/04-merev.js?v=5"></script>
+  <script src="data/gyakorlo/05-rugalmassag.js?v=5"></script>
+  <script src="data/gyakorlo/06-hullamtan.js?v=5"></script>
+  <script src="data/gyakorlo/07-hangtan.js?v=5"></script>
+  <script src="data/gyakorlo/08-optika.js?v=5"></script>
+  <script src="js/tanul.js?v=5"></script>
+  <script src="js/fx.js?v=5"></script>
+  <script src="js/abrak.js?v=5"></script>
+  <script src="js/videok.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+  <script src="js/gyakorlo.js?v=5"></script>
 </body>
 </html>

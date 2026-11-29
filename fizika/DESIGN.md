@@ -30,6 +30,7 @@ Forrás: a Claude Design vászon (Main, Lecke, Videó, Puska artboardok). A toke
 - `.rc`: megoldási recept számozott lépésekkel és a kulcsképlettel.
 - `.fel`: feladatkártya: adat-chipek, lenyíló tipp (`.dd.tp`), lenyíló levezetés (`.dd.mo`), zöld végeredmény (`.valasz`).
 - `.steps`: levezetés idővonala: számozott pötty, cím, magyarázat, képlet (`.sf`), behelyettesítés (`.sf.be`, szaggatott keret), részeredmény (`.ser`, zöld), megjegyzés (`.smj`).
+- Gyakorló: a kvíz a `.q-card` / `.q-opt` elemeket használja (`.sel` = többválaszos jelölés, `.gy-ih` = igaz-hamis két gomb). Kifejtős: `.gy-iras` szövegmező, `.gy-minta` zöld mintaválasz, `.gy-k` kipipálható kulcspont, `.gy-rate` 0 / 0,5 / 1 pont. Párbaj: `.gy-pb` két oldal.
 - `.rm-day`, `.arany`: a Roadmap napi beosztása és az aranyszabályok.
 
 ## Elrendezés

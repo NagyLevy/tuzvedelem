@@ -7,6 +7,7 @@
 - **Klasszikus fizika** (Dr. Giczi Ferenc, Széchenyi István Egyetem). **ZH: 2026-11-30, hétfő.** Cél: a 10 pontból legalább 7, hogy meglegyen a megajánlott jegy.
 - Első kör: az elméleti rész, 10 fejezet (3a–10), mindegyik a diasor alapján.
 - Második kör: **Tanulás** (ismétlős kártyák, kvíz, próba-ZH) és **ZH Roadmap** (vezetett felkészülés a tanár feladatsoraiból és próba-ZH-iból, lépésenként levezetett megoldásokkal).
+- Harmadik kör: **Gyakorló** (`#/gyakorlo`): elméleti kérdésbank (feleletválasztós, igaz-hamis, kifejtős mintaválasszal és kulcspontokkal, párbaj), elméleti próba-ZH (5 kifejtős kérdés, önpontozás).
 - A hétfői ZH-ban kinematika, dinamika és hőtan nincs külön számonkérve. Az optika csak elméleti kérdés.
 - Hangnem: magyar, rövid mondatok, egyszerű szavak. A tartalomnak pontosnak kell lennie.
 - Design: „Apple prémium”, sok animáció. A tokenek és a szabályok a `DESIGN.md`-ben vannak.
@@ -41,11 +42,13 @@ fizika/
   js/abrak.js         FIZ_ABRAK — 22 interaktív canvas-ábra + window.FIZK rajzsegédek (arrow, txt, line, wl…)
   js/videok.js        FIZ_VIDEOK — 12 jelenetekre bontott animáció (felirat + hu-HU felolvasás)
   js/tanul.js         FIZ_TANUL — ismétlős kártyák (Leitner-dobozok) és a leckékből generált kvízkérdések
+  js/gyakorlo.js      FIZ_GYAK_VIEW — a Gyakorló nézetei (kvíz, kifejtős, párbaj, próba-ZH); a közös segédeket az app.js FIZ.h-ja adja
   js/app.js           hash-router, nézetek: főoldal, lecke, sztori (Fókusz mód), tanulás, kártya, kvíz, videók, képletlap, puska-dekóder, térkép, roadmap
   data/temak.js       FIZ_TEMAK — 10 fejezet: id, név, szín, diaszám
   data/leckek/*.js    FIZ_LECKEK — leckénként: egyMondat, kepletek, kartyak, csapdak, hianyzik, abrak, videok
   data/puska.js       FIZ_PUSKA — a segédlet 36 képlete jelmagyarázattal, lecke-id-hoz kötve (null = nincs az előadásban)
   data/roadmap/*.js   FIZ_ROADMAP — 8 állomás: elméleti kérdések, receptek, tippek, levezetett és gyakorló feladatok
+  data/gyakorlo/*.js  FIZ_GYAK — elméleti kérdésbank, lapos tömb, tip: mc | ih | ny | pb
   tools/check.mjs     validátor: TeX (KaTeX), bol-hivatkozások, puska-séma, létező ábra/videó kulcsok, roadmap-séma
 ```
 
@@ -57,8 +60,9 @@ fizika/
 - **Videó:** `{cim, tema, hossz, jelenetek:[{t, cim, szoveg}], rajz(ctx, t, W, H, C)}`.
 - **Roadmap-állomás:** `{id, nev, leckek, perc, lenyeg, elmelet:[{k, v, forras, trukk?}], receptek:[{cim, mikor, lepesek, tex?}], tippek, feladatok, gyakorlo:[{id, forras, szoveg, valasz, tipp?}]}`.
 - **Levezetett feladat:** `{id, cim, forras, zh?, szoveg, adatok, tipp?, lepesek:[{cim, szoveg?, tex?, be?, er?, megj?}], valasz, megj?}`. A `tex` az általános képlet, a `be` a behelyettesítés, az `er` a részeredmény mértékegységgel.
-- **Útvonalak:** `#/roadmap`, `#/roadmap/<állomás-id>`, `#/roadmap/elmelet` (`?nem=1`: csak ami még nem megy), `#/roadmap/zh`.
-- **Tárolás (localStorage):** `fiz.v1` (olvasás), `fiz.tanul.v1` (kártyák, kvíz), `fiz.road.v1` (roadmap-pipák), `fiz.theme`, `fiz.tts`.
+- **Gyakorló-kérdés:** közös mezők `{id: "<lecke>-<tip><nn>", t: lecke-id, tip, forras}`. `mc`: `q, o[], a: [helyes indexek], x`. `ih`: `q, a: true|false, x`. `ny`: `q, v (mintaválasz), kulcs[] (ezekért jár a pont), zh? (melyik próba-ZH-ban volt)`. `pb`: `a: [név, lényeg], b: [név, lényeg], s: [[állítás, "a"|"b", miért?]]`. A kvíz az opciókat keveri: ne hivatkozz betűre.
+- **Útvonalak:** `#/roadmap`, `#/roadmap/<állomás-id>`, `#/roadmap/elmelet` (`?nem=1`: csak ami még nem megy), `#/roadmap/zh`, `#/gyakorlo` (`/kviz`, `/kifejtos` [`?zh=1`, `?hiba=1`], `/parbaj`, `/zh`, `/hibak`; `?t=4,5` szűr leckékre).
+- **Tárolás (localStorage):** `fiz.v1` (olvasás), `fiz.tanul.v1` (kártyák, kvíz), `fiz.road.v1` (roadmap-pipák), `fiz.gyak.v1` (gyakorló), `fiz.theme`, `fiz.tts`.
 - **TeX JS-stringben:** dupla visszaper kell (`\\frac`). A `<` helyett `\\lt` kell, mert különben HTML-tagnak látszik.
 
 ## Ellenőrzés
