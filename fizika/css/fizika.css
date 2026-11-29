@@ -549,3 +549,15 @@ details[open] > summary .chev { transform: rotate(90deg); }
   .gy-vonat-st .ring.big circle { stroke-width: 10; }
   .gy-vonat-st .ring.big b { font-size: 24px; }
 }
+.gy-kepek { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; margin-top: 16px; color: var(--fg); text-decoration: none; border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+.gy-kepek .n { font-family: var(--display); font-weight: 800; font-size: 44px; letter-spacing: -.03em; color: var(--c); }
+.gy-kepek-sz { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gy-kepek .t { font-family: var(--display); font-weight: 750; font-size: 24px; letter-spacing: -.02em; }
+.gy-kepek .d { font-size: 15px; line-height: 1.5; color: var(--fg2); }
+.gy-abra-h { border-radius: var(--r-s); background: var(--card2); padding: 10px 8px 4px; }
+.gy-abra { display: block; width: 100%; height: auto; max-height: 210px; }
+.gy-abra-h .gy-src { margin: 0 8px 6px; }
+@media (max-width: 640px) {
+  .gy-kepek { grid-template-columns: auto 1fr; }
+  .gy-kepek .btn { grid-column: 1 / -1; justify-self: start; }
+}

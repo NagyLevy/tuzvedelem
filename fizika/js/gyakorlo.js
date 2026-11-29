@@ -14,6 +14,8 @@
   const KVIZ_DB = 20, KIF_DB = 12, PB_DB = 3, ZH_DB = 5, VONAT_DB = 20;
   /* Vonat 100: rögzített válogatás (data/gyakorlo/00-vonat.js) */
   const VONAT = (window.FIZ_GYAK_VONAT || []).map((id) => GYAK.find((k) => k.id === id)).filter(Boolean);
+  /* Ábrák és képletek: állóhullám-rajzos kérdések + puskán nem szereplő képletek */
+  const KEPEK = GYAK.filter((k) => k.abra || k.kp);
   const vonatStat = () => {
     const lat = VONAT.filter((k) => allapot(k.id)).length;
     const megy = VONAT.filter((k) => (allapot(k.id) || {}).u >= 1).length;
@@ -60,6 +62,7 @@
     if (mod === 'parbaj') return ses(h, parbajKor, { cim: 'Párbaj', lista: valogat(all(t).filter((k) => k.tip === 'pb'), PB_DB) });
     if (mod === 'zh') return ses(h, zhKor, { cim: 'Elméleti próba-ZH', lista: zhSor(t) });
     if (mod === 'vonat') return ses(h, vegyesKor, { cim: 'Vonat 100', lista: valogat(VONAT, VONAT_DB) });
+    if (mod === 'kepek') return ses(h, kvizKor, { cim: 'Ábrák és képletek', lista: valogat(KEPEK, KVIZ_DB) });
     return h.view404();
   }
 
@@ -101,6 +104,14 @@
             <span class="d">A ${v.n} legfontosabb kérdés: mind a 48 volt ZH-elméleti kérdés és fejezetenként a legtöbbször kérdezett csapdák. ${VONAT_DB}-as körök, telefonon gépelés nélkül. A kifejtősnél fejben válaszolsz, aztán megnézed a mintát.</span>
             <span class="btn inv sm" style="align-self:flex-start">${!v.lat ? 'Indítás' : v.lat < v.n ? 'Következő ' + VONAT_DB : v.megy < v.n ? 'Hibák újra' : 'Még egy kör'} ${I.arrow}</span></div>
           <div class="gy-vonat-st">${FX.ring(v.pct, `<b>${v.megy}</b>`, true)}<span>ment a ${v.n}-ból<br>${v.lat} már volt</span></div>
+        </a>
+      </section>`; })() : ''}
+      ${KEPEK.length ? (() => { const ab = KEPEK.filter((k) => k.abra).length, megy = KEPEK.filter((k) => (allapot(k.id) || {}).u >= 1).length; return `<section style="padding-top:0">
+        <a class="card gy-kepek reveal" href="#/gyakorlo/kepek" style="--c:${(h.tema('9') || {}).szin || 'var(--accent)'}">
+          <span class="n">${KEPEK.length}</span>
+          <div class="gy-kepek-sz"><span class="t">Ábrák és képletek</span>
+            <span class="d">${ab} állóhullám-rajz (nyitott vagy zárt? hány csomópont, hány duzzadóhely? melyik képlet?) és ${KEPEK.length - ab} képlet, ami kell a ZH-hoz, de <b>nincs a puskán</b>. ${megy ? megy + ' ment eddig.' : ''}</span></div>
+          <span class="btn sm">${KVIZ_DB} kérdés ${I.arrow}</span>
         </a>
       </section>`; })() : ''}
       <section class="bento">
@@ -174,7 +185,45 @@
     el.innerHTML = `${h.sessTop(o, 0, 0)}<div class="res"><h2 class="q-nev">${o.ures || 'Ehhez nincs kérdés.'}</h2>
       <div class="row" style="justify-content:center"><a class="btn" href="#/gyakorlo">Vissza</a></div></div>`;
   };
-  const temaFej = (h, k) => { const t = h.tema(k.t); return `<p class="eyebrow">${t ? h.esc(t.id + ' · ' + t.nev) : ''} · ${TIPNEV[k.tip]}${k.zh ? ` <span class="pill zh">${h.esc(k.zh)}</span>` : ''}</p>`; };
+  const temaFej = (h, k) => { const t = h.tema(k.t); return `<p class="eyebrow">${t ? h.esc(t.id + ' · ' + t.nev) : ''} · ${TIPNEV[k.tip]}${k.zh ? ` <span class="pill zh">${h.esc(k.zh)}</span>` : ''}${k.kp ? ' <span class="pill fejben">Nincs a puskán</span>' : ''}</p>`; };
+
+  /* Állóhullám-ábra (saját szemléltetés). a.v: bal+jobb vég (r = rögzített/zárt, s = szabad/nyitott), a.m: rezgési mód,
+     a.cso: síp, a.fal: látszanak-e a végek. jelol: csomópontok (K) és duzzadóhelyek (D) feliratozva. */
+  function abraSvg(a, jelol) {
+    const x0 = 50, x1 = 550, mid = 84, A = 48, Lx = x1 - x0;
+    const egy = a.v === 'rs' || a.v === 'sr';
+    const fr = egy ? ((2 * a.m - 1) * Math.PI) / 2 : a.m * Math.PI;
+    const o = a.v[0] === 'r' ? 0 : Math.PI / 2; /* bal vég: rögzített → sin, szabad → cos */
+    const f = (u) => Math.sin(fr * u + o);
+    let p1 = '', p2 = '';
+    for (let i = 0; i <= 160; i++) {
+      const u = i / 160, x = (x0 + u * Lx).toFixed(1), y = A * f(u);
+      p1 += `${i ? 'L' : 'M'}${x} ${(mid - y).toFixed(1)}`; p2 += `${i ? 'L' : 'M'}${x} ${(mid + y).toFixed(1)}`;
+    }
+    let s = `<svg class="gy-abra" viewBox="0 0 600 ${jelol ? 178 : 168}" role="img" aria-label="Állóhullám-ábra">`;
+    if (a.fal) {
+      const fent = mid - A - 14, lent = mid + A + 14;
+      if (a.cso) s += `<path d="M${x0} ${fent}H${x1}M${x0} ${lent}H${x1}" stroke="var(--muted)" stroke-width="3"/>`;
+      [[x0, a.v[0], -1], [x1, a.v[1], 1]].forEach(([x, tip, ir]) => {
+        if (tip === 'r') {
+          s += `<rect x="${ir < 0 ? x - 10 : x}" y="${fent - 2}" width="10" height="${lent - fent + 4}" rx="2" fill="var(--muted)"/>`;
+          if (!a.cso) for (let y = fent; y < lent; y += 12) s += `<path d="M${x + ir * 10} ${y}l${ir * 9} 9" stroke="var(--muted)" stroke-width="1.5"/>`;
+        } else if (!a.cso) s += `<path d="M${x} ${fent}V${lent}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5"/>`;
+      });
+    }
+    s += `<path d="${p1}" fill="none" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/><path d="${p2}" fill="none" stroke="var(--c)" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>`;
+    if (jelol) {
+      for (let j = 0; j <= 4 * a.m + 2; j++) {
+        const u = ((j * Math.PI) / 2 - o) / fr;
+        if (u < -1e-9 || u > 1 + 1e-9) continue;
+        const K = j % 2 === 0, x = (x0 + u * Lx).toFixed(1), c = K ? 'var(--bad)' : 'var(--accent)';
+        s += `<circle cx="${x}" cy="${mid}" r="6" fill="${c}"/><text x="${x}" y="${mid + A + 34}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">${K ? 'K' : 'D'}</text>`;
+      }
+    }
+    return s + '</svg>';
+  }
+  const abraHely = (k) => (k.abra ? `<div class="gy-abra-h" data-abra>${abraSvg(k.abra, false)}</div>` : '');
+  const abraJelol = (el, k) => { const b = k.abra && el.querySelector('[data-abra]'); if (b) b.innerHTML = abraSvg(k.abra, true) + '<p class="gy-src">Piros K: csomópont · kék D: duzzadóhely</p>'; };
   const forras = (h, k) => `<span class="gy-src">Forrás: ${h.esc(k.forras)}</span>`;
   const billentyu = (h, fn) => { document.addEventListener('keydown', fn); h.onLeave(() => document.removeEventListener('keydown', fn)); };
   const hibaLista = (h, hibak) => hibak.length ? `<div class="tl hibak">${hibak.map((k) => { const t = h.tema(k.t); return `<a href="#/lecke/${k.t}"><b>${k.q.replace(/<[^>]+>/g, '')}</b><span>${t ? h.esc(t.id) : ''} →</span></a>`; }).join('')}</div>` : '';
@@ -196,7 +245,7 @@
       else { sor = shuffle(k.o.map((_, j) => j)); opts = sor.map((j) => k.o[j]); }
       const tobb = k.tip === 'mc' && k.a.length > 1;
       el.innerHTML = `${h.sessTop(o, i, qs.length)}
-        <div class="q-card">${temaFej(h, k)}<h2 class="gy-q">${k.q}</h2>${tobb ? '<p class="q-k">Több jó válasz is van. Jelöld be mindet, aztán ellenőrizd.</p>' : ''}
+        <div class="q-card">${temaFej(h, k)}<h2 class="gy-q">${k.q}</h2>${abraHely(k)}${tobb ? '<p class="q-k">Több jó válasz is van. Jelöld be mindet, aztán ellenőrizd.</p>' : ''}
           <div class="q-opts${k.tip === 'ih' ? ' gy-ih' : ''}" role="group" aria-label="Válaszok">${opts.map((op, j) => `<button class="q-opt" data-o="${j}"><span class="n">${j + 1}</span><span class="o">${op}</span></button>`).join('')}</div>
           ${tobb ? '<button class="btn" data-ell style="align-self:flex-start">Ellenőrzés</button>' : ''}
           <div data-magy aria-live="polite" style="display:contents"></div></div>
@@ -233,6 +282,7 @@
         b.classList.add(joE(k, j) ? 'jo' : jelolt.has(j) ? 'rossz' : 'halv');
       });
       const ell = el.querySelector('[data-ell]'); if (ell) ell.remove();
+      abraJelol(el, k);
       const m = el.querySelector('[data-magy]');
       const ihSzo = k.tip === 'ih' ? ` Az állítás <b>${k.a ? 'igaz' : 'hamis'}</b>.` : '';
       m.innerHTML = `<div class="q-magy"><span class="v ${jo ? 'jo' : 'rossz'}">${jo ? 'Jó válasz.' : 'Nem ez volt.'}${ihSzo}</span><div class="tx gy-x">${k.x}</div>${forras(h, k)}</div>
@@ -319,7 +369,7 @@
       else { sor = shuffle(k.o.map((_, j) => j)); opts = sor.map((j) => k.o[j]); }
       const tobb = k.tip === 'mc' && k.a.length > 1;
       el.innerHTML = `${h.sessTop(o, i, qs.length)}
-        <div class="q-card">${temaFej(h, k)}<h2 class="gy-q">${k.q}</h2>${tobb ? '<p class="q-k">Több jó válasz is van. Jelöld be mindet, aztán ellenőrizd.</p>' : ''}
+        <div class="q-card">${temaFej(h, k)}<h2 class="gy-q">${k.q}</h2>${abraHely(k)}${tobb ? '<p class="q-k">Több jó válasz is van. Jelöld be mindet, aztán ellenőrizd.</p>' : ''}
           <div class="q-opts${k.tip === 'ih' ? ' gy-ih' : ''}" role="group" aria-label="Válaszok">${opts.map((op, j) => `<button class="q-opt" data-o="${j}"><span class="n">${j + 1}</span><span class="o">${op}</span></button>`).join('')}</div>
           ${tobb ? '<button class="btn" data-ell style="align-self:flex-start">Ellenőrzés</button>' : ''}
           <div data-magy aria-live="polite" style="display:contents"></div></div>
@@ -355,6 +405,7 @@
         b.classList.add(joE(k, j) ? 'jo' : jelolt.has(j) ? 'rossz' : 'halv');
       });
       const ell = el.querySelector('[data-ell]'); if (ell) ell.remove();
+      abraJelol(el, k);
       const m = el.querySelector('[data-magy]');
       const ihSzo = k.tip === 'ih' ? ` Az állítás <b>${k.a ? 'igaz' : 'hamis'}</b>.` : '';
       m.innerHTML = `<div class="q-magy"><span class="v ${jo ? 'jo' : 'rossz'}">${jo ? 'Jó válasz.' : 'Nem ez volt.'}${ihSzo}</span><div class="tx gy-x">${k.x}</div>${forras(h, k)}</div>

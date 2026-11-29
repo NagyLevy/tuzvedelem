@@ -50,6 +50,8 @@ fizika/
   data/roadmap/*.js   FIZ_ROADMAP — 8 állomás: elméleti kérdések, receptek, tippek, levezetett és gyakorló feladatok
   data/gyakorlo/*.js  FIZ_GYAK — elméleti kérdésbank, lapos tömb, tip: mc | ih | ny | pb
   data/gyakorlo/00-vonat.js  FIZ_GYAK_VONAT — a Vonat 100 rögzített id-listája (48 volt ZH-kérdés + 52 kvíz)
+  data/gyakorlo/09-kepletek.js  képletes mc-k (kp: true), csak ami NINCS a puskán
+  data/gyakorlo/10-abrak.js  ábrás állóhullám-mc-k (abra: {...}), GENERÁLT: a forrás tools/gen-abrak.js, kézzel ne írd
   sw.js               offline mód: hálózat az első, tárolt másolat csak net nélkül (vagy 4 mp után)
   tools/check.mjs     validátor: TeX (KaTeX), bol-hivatkozások, puska-séma, létező ábra/videó kulcsok, roadmap-séma
 ```
@@ -62,8 +64,8 @@ fizika/
 - **Videó:** `{cim, tema, hossz, jelenetek:[{t, cim, szoveg}], rajz(ctx, t, W, H, C)}`.
 - **Roadmap-állomás:** `{id, nev, leckek, perc, lenyeg, elmelet:[{k, v, forras, trukk?}], receptek:[{cim, mikor, lepesek, tex?}], tippek, feladatok, gyakorlo:[{id, forras, szoveg, valasz, tipp?}]}`.
 - **Levezetett feladat:** `{id, cim, forras, zh?, szoveg, adatok, tipp?, lepesek:[{cim, szoveg?, tex?, be?, er?, megj?}], valasz, megj?}`. A `tex` az általános képlet, a `be` a behelyettesítés, az `er` a részeredmény mértékegységgel.
-- **Gyakorló-kérdés:** közös mezők `{id: "<lecke>-<tip><nn>", t: lecke-id, tip, forras}`. `mc`: `q, o[], a: [helyes indexek], x`. `ih`: `q, a: true|false, x`. `ny`: `q, v (mintaválasz), kulcs[] (ezekért jár a pont), zh? (melyik próba-ZH-ban volt)`. `pb`: `a: [név, lényeg], b: [név, lényeg], s: [[állítás, "a"|"b", miért?]]`. A kvíz az opciókat keveri: ne hivatkozz betűre.
-- **Útvonalak:** `#/roadmap`, `#/roadmap/<állomás-id>`, `#/roadmap/elmelet` (`?nem=1`: csak ami még nem megy), `#/roadmap/zh`, `#/gyakorlo` (`/vonat` [20-as vegyes kör a Vonat 100-ból], `/kviz`, `/kifejtos` [`?zh=1`, `?hiba=1`], `/parbaj`, `/zh`, `/hibak`; `?t=4,5` szűr leckékre).
+- **Gyakorló-kérdés:** közös mezők `{id: "<lecke>-<tip><nn>", t: lecke-id, tip, forras}`. `mc`: `q, o[], a: [helyes indexek], x`. `ih`: `q, a: true|false, x`. `ny`: `q, v (mintaválasz), kulcs[] (ezekért jár a pont), zh? (melyik próba-ZH-ban volt)`. `pb`: `a: [név, lényeg], b: [név, lényeg], s: [[állítás, "a"|"b", miért?]]`. A kvíz az opciókat keveri: ne hivatkozz betűre. Opcionális mc-mezők: `kp: true` (képlet, ami nincs a puskán → „Nincs a puskán” címke), `abra: {v: 'rr'|'ss'|'rs'|'sr' (bal+jobb vég: r = rögzített/zárt, s = szabad/nyitott), m: rezgési mód (1 = alaphang), cso: síp-e, fal: látszanak-e a végek}` — a `gyakorlo.js` `abraSvg` rajzolja, válasz után K/D jelöléssel.
+- **Útvonalak:** `#/roadmap`, `#/roadmap/<állomás-id>`, `#/roadmap/elmelet` (`?nem=1`: csak ami még nem megy), `#/roadmap/zh`, `#/gyakorlo` (`/vonat` [20-as vegyes kör a Vonat 100-ból], `/kepek` [20 ábrás/képletes mc], `/kviz`, `/kifejtos` [`?zh=1`, `?hiba=1`], `/parbaj`, `/zh`, `/hibak`; `?t=4,5` szűr leckékre).
 - **Tárolás (localStorage):** `fiz.v1` (olvasás), `fiz.tanul.v1` (kártyák, kvíz), `fiz.road.v1` (roadmap-pipák), `fiz.gyak.v1` (gyakorló), `fiz.theme`, `fiz.tts`.
 - **TeX JS-stringben:** dupla visszaper kell (`\\frac`). A `<` helyett `\\lt` kell, mert különben HTML-tagnak látszik.
 
@@ -73,7 +75,7 @@ fizika/
 node fizika/tools/check.mjs
 ```
 
-A repo gyökeréből futtasd. Elvárt kimenet: `OK: 10 lecke, 108 képlet, 36 puska-képlet, 22 ábra, 12 videó · roadmap: 8 állomás, 48 elméleti kérdés, 71 levezetés, 35 gyakorló · elmélet gyakorló: 373 feleletválasztós, 238 igaz-hamis, 163 kifejtős, 36 párbaj, vonat: 100`.
+A repo gyökeréből futtasd. Elvárt kimenet: `OK: 10 lecke, 108 képlet, 36 puska-képlet, 22 ábra, 12 videó · roadmap: 8 állomás, 48 elméleti kérdés, 71 levezetés, 35 gyakorló · elmélet gyakorló: 433 feleletválasztós, 238 igaz-hamis, 163 kifejtős, 36 párbaj, vonat: 100`.
 
 ## Nyitott / jelölt dolgok
 

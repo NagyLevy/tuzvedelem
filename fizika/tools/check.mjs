@@ -168,6 +168,7 @@ GYAK.forEach((k, i) => {
     if (new Set(k.o || []).size !== (k.o || []).length) hibak.push(`${h}: ismétlődő opció`);
     if (!k.x) hibak.push(`${h}: x (magyarázat) kell`);
     html(k.q, h); (k.o || []).forEach((o) => html(o, h + ' opció')); html(k.x, h);
+    if (k.abra !== undefined) { const a = k.abra; if (!a || !['rr', 'ss', 'rs', 'sr'].includes(a.v) || !Number.isInteger(a.m) || a.m < 1 || a.m > 6 || typeof a.cso !== 'boolean' || typeof a.fal !== 'boolean') hibak.push(`${h}: abra: {v: rr|ss|rs|sr, m: 1–6, cso, fal} kell`); }
   } else if (k.tip === 'ih') {
     if (!k.q || typeof k.a !== 'boolean' || !k.x) hibak.push(`${h}: q, a (true/false), x kell`);
     html(k.q, h); html(k.x, h);
