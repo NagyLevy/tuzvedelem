@@ -1027,3 +1027,16 @@ a.chip.on:hover { color: #fff; background: var(--tc, var(--accent)); filter: bri
 .pir-warn { border-color: var(--warn); background: var(--warn-bg); margin: 14px 0; }
 .pir-warn p { margin: 6px 0 0; }
 @media (max-width: 560px) { .kmore { margin-left: 62px; } }
+
+/* ---------- Tanár-grind ---------- */
+.kctx { margin: 0 0 6px; font-size: 13px; font-weight: 650; line-height: 1.4; color: var(--ink-3); }
+.kchk { display: grid; gap: 6px; }
+.kc { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--hair); color: var(--ink); font-size: 14px; line-height: 1.4; transition: border-color 0.2s, transform 0.25s var(--spring); }
+a.kc:hover { text-decoration: none; border-color: var(--tc); transform: translateX(3px); }
+.kc i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--hair-2); display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; }
+.kc.half i { border-color: var(--tc); background: linear-gradient(90deg, var(--tc) 50%, transparent 50%); }
+.kc.ok i { background: var(--good); border-color: var(--good); }
+.kc.ok .kc-s { color: var(--ink-3); }
+.kc-s b { color: var(--tc); font-variant-numeric: tabular-nums; margin-right: 6px; font-size: 12.5px; }
+.kc-n { font-size: 12.5px; font-weight: 750; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.btn.big-go small { font-size: 13px; font-weight: 650; opacity: 0.85; }

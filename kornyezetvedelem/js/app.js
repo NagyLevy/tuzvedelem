@@ -211,8 +211,8 @@
   /* az osztálycsoportban keringő válaszsor 5 szintes (EU-s) piramist rajzol — a tanár diáján 7 szint van */
   const PIR_WARN = '<div class="card reveal pir-warn"><h3 class="h-card">⚠️ Vigyázz a csoportban kapott válaszsorral!</h3><p>Az osztálycsoportba feltett válaszsorban <b>5 szintes</b> hulladék-piramis van (az EU-s hulladékhierarchia). A tanár diáján (11. előadás, o. 67) <b>7 szint</b> van, és azt kéri: „kapásból 7 pont”. A ZH-n a <b>7 szintest</b> rajzold!</p><p class="muted">A válaszsor hulladékos része a készítője szerint is „általános tudásból” van. A többi része nagyjából egyezik a diákkal.</p></div>';
   const kSrc = (k) => (k.ts && k.l ? '🎙️ + 📝 mindkét forrásban' : k.ts ? '🎙️ hangfelvétel' : '📝 a ti 11.26-i listátok');
-  function viewTeacher() {
-    /* a tanár sorrendje, egymás utáni azonos témák egy csoportban (a téma a tétel feladatainak többsége szerint) */
+  /* a tanár sorrendje, egymás utáni azonos témák egy csoportban (a téma a tétel feladatainak többsége szerint) */
+  function kGroups() {
     const grp = [];
     KAJAK.forEach((k, i) => {
       const c = {};
@@ -220,6 +220,13 @@
       const t = T[Object.keys(c).sort((x, y) => c[y] - c[x])[0]] || TEMAK[0], g = grp[grp.length - 1];
       if (g && g.t === t) g.xs.push(i); else grp.push({ t, xs: [i] });
     });
+    return grp;
+  }
+  /* egy tétel „kipipálva”, ha (az aktuális módban) minden feladata megy a grindben */
+  const kDone = (k) => kIds(k).every((id) => S.g[id] >= 2);
+  const kPart = (k) => kIds(k).filter((id) => S.g[id] >= 2).length;
+  function viewTeacher() {
+    const grp = kGroups();
     const cnt = (ids) => ids.map(task).filter(Boolean).length;
     const total = KAJAK.reduce((a, k) => a + cnt(kIds(k)), 0);
     const row = (i) => {
@@ -231,7 +238,7 @@
       <section class="hero"><p class="eyebrow">ZH-iránytű · 🎙️ hangfelvétel (52 perc) + 📝 a ti 11.26-i listátok</p>
         <h1 class="h-hero word-rise">Ezt mondta, <span class="grad-text">ezt kérdezi.</span></h1>
         <p class="lead reveal"><b>${KAJAK.length} dolog</b>, amiről a tanár kifejezetten mondta, hogy lesz, az ő sorrendjében. 🎙️ = a hangfelvételen mondta (időbélyeggel), 📝 = rajta van a csütörtöki csoport 11.26-i listáján. Ami mindkettőben szerepel, az a legbiztosabb. Koppints egy sorra: pont arról jön feladat.</p>
-        <div class="btn-row reveal"><a class="btn big-go" href="#/feladat?k=all">▶ Végig sorban (${total})</a><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
+        <div class="btn-row reveal"><a class="btn big-go" href="#/grind?k=all">🔥 Tanár-grind <small>${KAJAK.filter(kDone).length}/${KAJAK.length} ✓</small></a><a class="btn alt" href="#/feladat?k=all">▶ Végig sorban (${total})</a><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
         ${modeSwitch()}</section>
       <div class="card reveal nem"><h3 class="h-card">🚫 Amit NEM kérdez</h3><ul>${NEM.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
       ${PIR_WARN}
@@ -655,11 +662,30 @@
   const gStats = (pool) => { let m = 0, h = 0; pool.forEach((f) => { const l = S.g[f.id]; if (l >= 2) m++; else if (l === 1) h++; }); return { m, h, n: pool.length }; };
   /* becsült ZH-pont: a tudott rész arányában a 60-ból (a fél-tudott fél pontot ér) */
   const gEst = (pool) => { const { m, h, n } = gStats(pool); return n ? (60 * (m + h / 2)) / n : 0; };
+  /* Tanár-grind kezdőképe: a lista kipipálós állapottal, tételenként indítható */
+  function grindTanarIntro(pool, q) {
+    const st = gStats(pool), done = KAJAK.filter(kDone).length, pct = Math.round((done / KAJAK.length) * 100);
+    const nx = KAJAK.findIndex((k) => !kDone(k));
+    mount(`<div class="wrap grind"><section class="hero"><p class="eyebrow">Tanár-grind · ${KAJAK.length} dolog · ${st.n} feladat · ${{ mag: '⚡ mag', lista: '📋 teljes lista', mind: '📚 minden' }[LEVEL]}</p>
+        <h1 class="h-hero word-rise">Amit mondott, <span class="grad-text">amíg megy.</span></h1>
+        <p class="lead reveal">Végig a tanár listáján, az ő sorrendjében. Egyszerre 7 feladat van játékban: amit rontasz, 3 feladat múlva visszajön, ami kétszer egymás után hibátlan, az kiesik. Ha egy dolog minden feladata megy, kipipálódik.</p>
+        <div class="g-stats reveal">${FX.ring(pct, `<span class="pct">${done}</span>`, true)}
+          <div><div class="g-est">${done} <small>/ ${KAJAK.length} dolog kipipálva</small></div>
+          <div class="g-sub">Feladat megy: <b>${st.m}</b> / ${st.n}${st.h ? ` · félig: ${st.h}` : ''}${nx >= 0 ? `<br>Következik: <b>${esc(KAJAK[nx].s)}</b>` : '<br><b>Mind megy!</b> Jöhet a ZH-szimuláció.'}</div></div></div>
+        <div class="btn-row reveal"><a class="btn big-go" href="${q('go=1')}">🔥 ${st.m || st.h ? 'Folytatás' : 'Indulás'}</a><a class="btn alt" href="#/tanar">🎯 A lista</a><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a></div>
+        ${modeSwitch()}</section>
+      <section class="sec"><div class="sec-head"><h2 class="h-sec reveal">Csak egy dolog?</h2><p class="lead reveal">Koppints rá: csak annak a feladatai jönnek, amíg mind megy.</p></div>
+        ${kGroups().map(({ t, xs }) => `<div class="numgroup" style="--tc:${t.c}"><h3 class="reveal">${t.g} ${esc(t.title)}</h3><div class="kchk">${xs.map((i) => { const k = KAJAK[i], n = kIds(k).length, m = kPart(k); return `<a class="kc reveal${m >= n ? ' ok' : m ? ' half' : ''}" href="#/grind?k=${i}&go=1"><i>${m >= n ? '✓' : ''}</i><span class="kc-s">${k.ts ? `<b>${esc(k.ts)}</b>` : '<b>📝</b>'}${esc(k.s)}</span><span class="kc-n">${m}/${n}</span></a>`; }).join('')}</div></div>`).join('')}</section></div>`);
+  }
   function viewGrind(p) {
-    const t0 = p.t && T[p.t] ? T[p.t] : null, zh = !!p.zh;
-    const pool = BANK.filter((f) => (!t0 || f.t === t0.id) && (!zh || f.zh));
+    /* Tanár-grind: ?k=all — a tanár listája az ő sorrendjében; ?k=<i> — egyetlen tétel */
+    const tanar = p.k != null && KAJAK.length > 0, kOne = tanar && p.k !== 'all' && KAJAK[+p.k] ? +p.k : null;
+    const t0 = !tanar && p.t && T[p.t] ? T[p.t] : null, zh = !tanar && !!p.zh;
+    const kTasks = (k) => kIds(k).map(task).filter(Boolean);
+    const pool = tanar ? (kOne !== null ? kTasks(KAJAK[kOne]) : KAJAK.flatMap(kTasks)) : BANK.filter((f) => (!t0 || f.t === t0.id) && (!zh || f.zh));
     setTone(t0 ? t0.c : '#ff453a');
-    const q = (extra) => '#/grind?' + [t0 ? 't=' + t0.id : '', zh ? 'zh=1' : '', extra || ''].filter(Boolean).join('&');
+    const q = (extra) => (tanar ? (extra ? `#/grind?k=${kOne !== null ? kOne : 'all'}&${extra}` : '#/grind?k=all') : '#/grind?' + [t0 ? 't=' + t0.id : '', zh ? 'zh=1' : '', extra || ''].filter(Boolean).join('&'));
+    if (!p.go && tanar) return grindTanarIntro(pool, q);
     if (!p.go) {
       const st = gStats(pool), pct = st.n ? Math.round((st.m / st.n) * 100) : 0, e = gEst(BANK.filter((f) => f.zh)), g = grade60(e);
       const topics = TEMAK.map((t) => ({ t, ...gStats(pool.filter((f) => f.t === t.id)) })).filter((x) => x.n);
@@ -674,7 +700,7 @@
           <div class="tbars">${topics.map(({ t, m, n }) => `<a class="tbar reveal" href="#/grind?go=1&t=${t.id}${zh ? '&zh=1' : ''}" style="--tc:${t.c}"><span class="tb-n">${t.g} ${esc(t.short)}</span><span class="tb-track"><i style="--w:${Math.round((m / n) * 100)}%"></i></span><span class="tb-p">${m}/${n}</span></a>`).join('')}</div></section></div>`);
       return;
     }
-    const order = weave(pool), act = [], later = [];
+    const order = tanar ? pool : weave(pool), act = [], later = [];
     let step = 0, cur = null, last = null, combo = 0, rN = 0, rOk = 0, rNew = 0, adv = null, roundOn = false, phase = 'ans', ctl = null;
     const v = mount('<div class="quiz grind-run" id="gRoot"></div>'), root = $('#gRoot', v);
     const inQ = (f) => act.some((x) => x.f === f) || later.some((x) => x.f === f);
@@ -697,7 +723,7 @@
       setTone(t.c);
       root.innerHTML = `${bar()}<div class="qcard" style="--tc:${t.c}">
         <div class="qmeta">${metaTags(f)}${lv === 0 ? '<span class="tag multi">🔁 Visszajött</span>' : lv === 1 ? '<span class="tag grey">Még egyszer, és megy</span>' : ''}</div>
-        <h2 class="qtext">${esc(f.q)}</h2><div class="task"></div>
+        ${tanar && KAJAK[KOF[f.id]] ? `<div class="kctx">🎯 ${esc(KAJAK[KOF[f.id]].s)}</div>` : ''}<h2 class="qtext">${esc(f.q)}</h2><div class="task"></div>
         <div class="qfoot"><span class="hint">${hintFor(f)}</span><button class="btn sm" id="gGo"${inst ? ' style="visibility:hidden"' : ''} disabled>Ellenőrzés</button></div></div>`;
       const b = $('#gGo', root);
       ctl = F.mount($('.task', root), f, { ready: (x) => { if (phase === 'ans') b.disabled = !x; }, auto: check, submit: check });
@@ -721,7 +747,11 @@
       rN++; step++;
       if (r.ok) {
         rOk++; combo++;
-        if (lv === 1) { S.g[f.id] = 2; place(cur, null); rNew++; }
+        if (lv === 1) {
+          S.g[f.id] = 2; place(cur, null); rNew++;
+          const k = tanar && KAJAK[KOF[f.id]];
+          if (k && kDone(k)) FX.toast(`✅ Kipipálva: ${k.s.length > 60 ? k.s.slice(0, 58).replace(/\s+\S*$/, '') + '…' : k.s}`);
+        }
         else if (lv === undefined) { S.g[f.id] = 1; place(cur, later, step + 25); }
         else { S.g[f.id] = 1; place(cur, act, step + 7); }
         if (combo % 10 === 0) FX.toast(`🔥 ${combo} egymás után!`);
@@ -746,15 +776,17 @@
     function allDone() {
       roundOn = true;
       FX.confetti(220);
-      root.innerHTML = `${bar()}<div class="qcard g-round"><div class="s-emoji">🏆</div><h2 class="qtext">Minden feladat megy!</h2>
-        <p class="muted">ZH előtt egy gyors átismétlés: mindegyik még egyszer, egy jó válasz elég.</p>
-        <div class="btn-row"><button class="btn big-go" id="gRe">🔁 Átismétlés</button><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a></div></div>`;
-      $('#gRe', root).addEventListener('click', () => { pool.forEach((f) => { if (S.g[f.id] >= 2) S.g[f.id] = 1; }); save(); route(); });
+      const nx = kOne !== null ? KAJAK.findIndex((k) => !kDone(k)) : -1;
+      root.innerHTML = `${bar()}<div class="qcard g-round"><div class="s-emoji">🏆</div><h2 class="qtext">${kOne !== null ? 'Ez a dolog megy!' : tanar ? `Mind a ${KAJAK.length} dolog megy!` : 'Minden feladat megy!'}</h2>
+        <p class="muted">${nx >= 0 ? `Következik: ${esc(KAJAK[nx].s)}` : 'ZH előtt egy gyors átismétlés: mindegyik még egyszer, egy jó válasz elég.'}</p>
+        <div class="btn-row">${nx >= 0 ? `<a class="btn big-go" id="gNx" href="#/grind?k=${nx}&go=1">Következő dolog ▶</a>` : '<button class="btn big-go" id="gRe">🔁 Átismétlés</button>'}<a class="btn alt" href="${tanar ? '#/grind?k=all' : '#/zh'}">${tanar ? '🎯 A lista' : '⏱️ ZH-szimuláció'}</a></div></div>`;
+      const re = $('#gRe', root);
+      if (re) re.addEventListener('click', () => { pool.forEach((f) => { if (S.g[f.id] >= 2) S.g[f.id] = 1; }); save(); route(); });
     }
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const typing = e.target.closest && e.target.closest('input, textarea');
-      if (roundOn) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = $('#gNext, #gRe', root); if (b) b.click(); } return; }
+      if (roundOn) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = $('#gNext, #gRe, #gNx', root); if (b) b.click(); } return; }
       if (phase === 'ans' && !typing && ctl && ctl.key(e)) { e.preventDefault(); return; }
       if (phase === 'ans' && !typing && e.key === 'Enter' && !$('#gGo', root).disabled && !F.instant(cur.f)) { e.preventDefault(); check(); }
       else if (phase === 'fb' && !typing && (e.key === 'Enter' || e.key === 'ArrowRight')) { if (e.target.closest && e.target.closest('button') && e.key === 'Enter') return; e.preventDefault(); go(); }
@@ -1233,6 +1265,8 @@
     if (urgent >= 4 || due.length >= 12) return { href: '#/feladat?mode=most', ic: '🔁', c: '#ff375f', title: `Ismétlés: ${Math.min(Math.max(due.length, 10), 12)} feladat`, why: 'Ezeket most kezded elfelejteni — ilyenkor a legolcsóbb visszahozni őket.', perc: 5 };
     const fresh = TEMAK.slice().sort((a, b) => b.w - a.w || a.no - b.no).find((t) => L[t.id] && t.w >= 2 && !storyDone(t.id));
     if (fresh) return { href: '#/sztori/' + fresh.id, ic: fresh.g, c: fresh.c, title: `${fresh.no}. lecke fókusz módban: ${fresh.short}`, why: `ZH-súly ${'●'.repeat(fresh.w)}. Kártyánként, animálva, közben kérdésekkel — utána jönnek a kiemelt feladatok.`, perc: L[fresh.id].perc };
+    const kn = STRICT ? KAJAK.findIndex((k) => !kDone(k)) : -1;
+    if (kn >= 0) return { href: '#/grind?k=all', ic: '🔥', c: '#ff453a', title: `Tanár-grind: ${KAJAK.filter(kDone).length} / ${KAJAK.length} kipipálva`, why: `Csak amit a tanár mondott, az ő sorrendjében. Következik: ${KAJAK[kn].s}`, perc: 15 };
     const ws = TEMAK.filter((t) => topicTasks(t.id).some((f) => f.zh)).map((t) => ({ t, m: mastery(topicTasks(t.id).filter((f) => f.zh)) })).sort((a, b) => (a.m - 15 * a.t.w) - (b.m - 15 * b.t.w));
     const weak = ws[0];
     if (!weak || weak.m >= 85) return { href: '#/zh', ic: '⏱️', c: '#ff9f0a', title: 'ZH-szimuláció (60 pont)', why: 'A kiemelt feladatok mennek — jöhet a főpróba, valódi ponthatárral.', perc: 30 };
@@ -1253,7 +1287,7 @@
       <a class="next-card" href="${p.href}" id="goNext" style="--tc:${p.c}"><div class="nc-ic">${p.ic}</div>
         <div class="nc-body"><div class="nc-k">Most ezt · kb. ${p.perc} perc</div><div class="nc-t">${esc(p.title)}</div><div class="nc-why">${esc(p.why)}</div></div><div class="nc-go" aria-hidden="true">▶</div></a>
       <div class="coach-alt reveal"><span>Inkább mást?</span>
-        <a class="chip" href="#/grind?zh=1">🎯 Grind</a><a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
+        ${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
       <div class="grid grid-2 coach-stats">
         <div class="card reveal"><h3 class="h-card">Mai adag</h3>${FX.ring(Math.min(100, Math.round((todayN / goal) * 100)), `<span class="pct">${todayN}</span>`)}<p class="muted">válasz ma · cél: ${goal}</p></div>
         <div class="card reveal"><h3 class="h-card">Ismétlésre vár</h3><div class="big-n">${due}</div><p class="muted">A rossz válaszokat 2 perc múlva, a jókat egyre ritkábban hozza vissza.</p></div></div>
@@ -1267,7 +1301,8 @@
     const tile = (href, ic, mc, t, d, n) => `<a class="mode reveal" href="${href}" style="--mc:${mc}"><div class="ic">${ic}</div><div class="t">${t}</div><div class="d">${d}</div><div class="n">${n}</div></a>`;
     const cnt = (tip) => BANK.filter((f) => f.tip === tip).length;
     return `<div class="grid grid-3">
-      ${tile('#/grind?zh=1', '🎯', '#ff453a', 'Grind — a tanár kiemeltjei', 'Vegyesen minden ZH-feladattípus abból, amit a tanár említett. Amit rontasz, visszajön; ami kétszer megy, kiesik.', `${gStats(ZHF).m} / ${ZHF.length} megy`)}
+      ${STRICT ? tile('#/grind?k=all', '🔥', '#ff453a', 'Tanár-grind', `A tanár ${KAJAK.length} dolga az ő sorrendjében, amíg mind megy. Amit rontasz, visszajön, ami kétszer jó, kiesik. A kész dolgok kipipálódnak.`, `${KAJAK.filter(kDone).length} / ${KAJAK.length} kipipálva`) : ''}
+      ${STRICT ? '' : tile('#/grind?zh=1', '🎯', '#ff453a', 'Grind — a tanár kiemeltjei', 'Vegyesen minden ZH-feladattípus abból, amit a tanár említett. Amit rontasz, visszajön; ami kétszer megy, kiesik.', `${gStats(ZHF).m} / ${ZHF.length} megy`)}
       ${tile('#/zh', '⏱️', '#ff9f0a', 'ZH-szimuláció', '60 pont a tanár formátumában: piramis, felsorolás, párosítás, fogalom, igaz–hamis. Javítás és jegy a végén.', S.zh.length ? `legjobb: ${fmt1(Math.max(...S.zh.map((x) => x.p)))} / 60` : 'Főpróba')}
       ${tile('#/piramis', '🔺', '#30d158', 'Hulladék-piramis', 'A ZH-n le kell rajzolni: 7 szint, 7 pont. Nézd meg, építsd fel, pótold a hiányzót, rajzold le.', S.pir.best ? `legjobb: ${S.pir.best} / 7` : '7 pont')}
       ${tile('#/most', '🧭', '#ff375f', 'Mit csináljak most?', 'Nem kell döntened: megmondja a legjobb következő 5 percet.', 'Edző')}
