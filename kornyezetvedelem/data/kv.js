@@ -1,6 +1,8 @@
 /* Adatgyűjtő — minden téma-fájl (data/temak/*.js) egyetlen KV.add({...}) hívás. */
 window.KV = {
-  temak: [], leckek: {}, anim: {}, parbaj: [], feladat: [],
+  temak: [], leckek: {}, anim: {}, parbaj: [], feladat: [], kurzus: {},
+  /* ZH-kurzus: egy lecke = egy tétel a tanár listájából (data/kajak.js), kulcs = a tétel első feladat-id-je */
+  lec(u) { this.kurzus[u.key] = u; },
   add(d) {
     const t = d.tema;
     this.temak.push(t);

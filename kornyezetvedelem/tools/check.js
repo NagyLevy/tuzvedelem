@@ -110,5 +110,67 @@ if (fs.existsSync(kp)) {
   });
   console.log('  kajak     ' + (KV.kajak || []).length + ' tétel, ' + nk + ' elem (' + KV.feladat.filter(f => seenK.has(f.id)).length + ' feladat + ' + KV.parbaj.filter(p => seenK.has(p.id)).length + ' párbaj), ebből mag: ' + nm);
 }
+// ZH-kurzus (data/kurzus/*.js): minden lecke egy kajak-tételhez tartozik, a jelenetek sémája szerint
+const kdir = path.join(root, 'data', 'kurzus');
+if (fs.existsSync(kdir)) {
+  for (const f of fs.readdirSync(kdir).filter(f => f.endsWith('.js')).sort()) {
+    try { vm.runInContext('var KV = window.KV;\n' + fs.readFileSync(path.join(kdir, f), 'utf8'), ctx, { filename: f }); } catch (e) { E('kurzus/' + f + ': ' + e.message); }
+  }
+  const keys = new Map((KV.kajak || []).map((k, i) => [k.ids[0], i]));
+  const SC = { cim: ['h'], nagy: ['v'], lista: ['h', 'items'], vs: ['a', 'b'], lanc: ['items'], reteg: ['items'], def: ['h', 'v'], ikonok: ['items'], zh: ['h', 'v'], horog: ['v'] };
+  const tags = s => (String(s).match(/<\/?([a-z0-9]+)/gi) || []).map(t => t.replace(/[<\/]/g, '').toLowerCase());
+  const okTags = (s, allow) => tags(s).every(t => allow.includes(t));
+  const INL = ['b', 'i', 'br'], BLK = ['b', 'i', 'br', 'p', 'ul', 'ol', 'li', 'em', 'strong'];
+  let nl = 0, ns = 0, words = 0;
+  for (const [key, u] of Object.entries(KV.kurzus || {})) {
+    const L = 'kurzus ' + key;
+    nl++;
+    if (!keys.has(key)) E(L + ': nincs ilyen kajak-tétel (a kulcs a tétel ELSŐ id-je legyen)');
+    for (const k of ['cim', 'ico', 'egy', 'hasonlat', 'horog']) if (!str(u[k])) E(L + ': ' + k + ' hiányzik');
+    if (!(u.perc >= 1 && u.perc <= 15)) W(L + ': perc 1–15');
+    if (str(u.cim) && u.cim.length > 48) W(L + ': túl hosszú cím (' + u.cim.length + ')');
+    if (str(u.egy) && !okTags(u.egy, INL)) E(L + '.egy: csak <b>, <i>, <br>');
+    for (const k of ['hasonlat', 'horog']) if (str(u[k]) && !okTags(u[k], INL)) E(L + '.' + k + ': csak <b>, <i>, <br>');
+    if (!Array.isArray(u.video) || u.video.length < 4 || u.video.length > 12) E(L + ': video 4–12 jelenet');
+    (u.video || []).forEach((sc, i) => {
+      ns++;
+      const P = L + '.video[' + i + ']';
+      if (!SC[sc.t]) { E(P + ': ismeretlen t=' + sc.t); return; }
+      SC[sc.t].forEach(k => { if (sc[k] === undefined || sc[k] === '' || (Array.isArray(sc[k]) && !sc[k].length)) E(P + ' (' + sc.t + '): ' + k + ' hiányzik'); });
+      if (!str(sc.say)) E(P + ': say (narráció) hiányzik');
+      else { if (html(sc.say)) E(P + '.say: HTML nem lehet'); if (sc.say.length > 320) W(P + '.say túl hosszú (' + sc.say.length + ')'); words += sc.say.split(/\s+/).length; }
+      if (['lista', 'lanc', 'reteg', 'ikonok'].includes(sc.t) && Array.isArray(sc.items)) {
+        if (sc.items.length > 8) E(P + ': max 8 elem');
+        if (sc.t === 'ikonok' && !sc.items.every(x => /\|/.test(x))) E(P + ': ikonok elem formája „emoji|felirat”');
+        sc.items.forEach(x => { if (!str(x)) E(P + ': üres elem'); else if (!okTags(x, INL)) E(P + ': elemben csak <b>, <i>'); });
+      }
+      if (sc.t === 'vs' && !(Array.isArray(sc.a) && Array.isArray(sc.b) && sc.a.length === 2 && sc.b.length === 2)) E(P + ': vs a/b = [cím, leírás]');
+      for (const k of ['h', 'v', 's']) if (typeof sc[k] === 'string' && !okTags(sc[k], INL)) E(P + '.' + k + ': csak <b>, <i>, <br>');
+    });
+    if (!Array.isArray(u.reszek) || u.reszek.length < 2) E(L + ': reszek legalább 2');
+    (u.reszek || []).forEach((r, i) => { if (!str(r.h) || !str(r.html)) E(L + '.reszek[' + i + ']: h / html'); else { if (!okTags(r.html, BLK)) E(L + '.reszek[' + i + ']: nem engedett HTML-tag'); words += r.html.replace(/<[^>]+>/g, ' ').split(/\s+/).length; } });
+    if (/[\u{1F1E6}-\u{1F1FF}]/u.test(JSON.stringify(u))) E(L + ': zászló-emoji Windowson betűkként jelenik meg, használj mást (🌍, 🏛️, 📜…)');
+    if (!u.zh || !str(u.zh.kerdes) || !str(u.zh.valasz)) E(L + ': zh {kerdes, valasz} hiányzik');
+    else if (!okTags(u.zh.valasz, BLK)) E(L + '.zh.valasz: nem engedett HTML-tag');
+    if (!Array.isArray(u.csapdak) || !u.csapdak.length) W(L + ': nincs csapda');
+    (u.csapdak || []).forEach((c, i) => { if (!okTags(c, INL)) E(L + '.csapdak[' + i + ']: csak <b>, <i>'); });
+  }
+  console.log('  kurzus    ' + nl + ' / ' + (KV.kajak || []).length + ' lecke, ' + ns + ' jelenet, ~' + words + ' szó');
+  // felolvasás (tools/hang.py): melyik jelenethez van a mostani szövegéhez tartozó hangfájl
+  const hf = path.join(root, 'data', 'hang.js');
+  if (fs.existsSync(hf)) {
+    vm.runInContext(fs.readFileSync(hf, 'utf8'), ctx, { filename: 'hang.js' });
+    const sh = (s) => { let h = 5381; for (const c of String(s)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+    const H = KV.hang || {}, ok = (m, t, f) => m && m[0] === sh(t) && fs.existsSync(f);
+    let hv = 0, hx = 0, nx = 0;
+    for (const u of Object.values(KV.kurzus || {})) {
+      const m = H[u.key] || {}, d = path.join(root, 'hang', u.key);
+      u.video.forEach((sc, j) => { if (ok((m.v || [])[j], sc.say || '', path.join(d, 'v' + j + '.mp3'))) hv++; });
+      (u.reszek || []).forEach((r, j) => { nx++; if (ok((m.x || [])[j], r.h + '\n' + r.html, path.join(d, 'x' + j + '.mp3'))) hx++; });
+    }
+    const msg = 'hang      videó ' + hv + ' / ' + ns + ', magyarázat ' + hx + ' / ' + nx + ' klip naprakész (Noémi)';
+    if (hv < ns || hx < nx) W(msg + ': futtasd a tools/hang.py-t'); else console.log('  ' + msg);
+  }
+}
 console.log('\nÖsszesen: ' + KV.temak.length + ' téma, ' + KV.feladat.length + ' feladat, ' + KV.parbaj.length + ' párbaj — ' + err + ' hiba, ' + warn + ' figyelmeztetés');
 process.exit(err ? 1 : 0);

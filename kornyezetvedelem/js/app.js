@@ -69,7 +69,7 @@
   /* ---------- Haladás ---------- */
   const KEY = 'kv.v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const S = Object.assign({ seen: {}, wrong: [], best: 0, srs: {}, xp: 0, days: {}, story: {}, pb: {}, coachN: 0, g: {}, pir: { best: 0, n: 0 }, zh: [] }, load());
+  const S = Object.assign({ seen: {}, wrong: [], best: 0, srs: {}, xp: 0, days: {}, story: {}, pb: {}, coachN: 0, g: {}, pir: { best: 0, n: 0 }, zh: [], kurzus: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* privát mód */ } };
   const today = () => new Date().toLocaleDateString('sv');
   const bump = (ok, xp) => {
@@ -125,7 +125,7 @@
     return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: Object.fromEntries(new URLSearchParams(qs || '')) };
   };
   let cleanup = null;
-  const NAVMAP = { lecke: 'leckek', sztori: 'leckek', puska: 'leckek', feladat: 'gyakorlas', grind: 'gyakorlas', zh: 'gyakorlas', piramis: 'gyakorlas', parbaj: 'gyakorlas', villam: 'gyakorlas', kartya: 'gyakorlas', szamok: 'gyakorlas', osszefoglalo: 'gyakorlas' };
+  const NAVMAP = { leckek: 'kurzus', lecke: 'kurzus', sztori: 'kurzus', puska: 'kurzus', feladat: 'gyakorlas', grind: 'gyakorlas', zh: 'gyakorlas', piramis: 'gyakorlas', parbaj: 'gyakorlas', villam: 'gyakorlas', kartya: 'gyakorlas', szamok: 'gyakorlas', osszefoglalo: 'gyakorlas' };
   const route = () => {
     if (cleanup) { cleanup(); cleanup = null; }
     TTS.stop();
@@ -137,7 +137,7 @@
       home: viewHome, most: viewCoach, leckek: viewLessons, lecke: () => viewLesson(parts[1]), sztori: () => viewStory(parts[1]), puska: () => viewPuska(parts[1]),
       gyakorlas: viewPractice, feladat: () => viewSet(params), grind: () => viewGrind(params), zh: () => viewExam(params), piramis: viewPyramid,
       parbaj: () => (parts[1] ? viewDuel(parts[1]) : viewDuelList()), villam: () => viewSwipe(params), kartya: () => viewFlash(params),
-      szamok: viewNumbers, osszefoglalo: viewSummary, tanar: viewTeacher,
+      szamok: viewNumbers, osszefoglalo: viewSummary, tanar: viewTeacher, kurzus: () => (parts[1] != null ? viewKurzusLesson(parts[1]) : viewKurzus()),
     };
     (views[page] || viewHome)();
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -188,8 +188,9 @@
       <section class="hero"><p class="eyebrow">Környezetvédelem · AJNB_KMTM002 · ${esc(z.txt)}</p>
         <h1 class="h-hero word-rise">Holnap <span class="grad-text">ZH.</span> Ma megtanulod.</h1>
         <p class="lead reveal">${STRICT ? `Csak az jön, amiről a tanár <b>kifejezetten mondta, hogy lesz</b> — a hangfelvétel és a ti 11.26-i listátok alapján, abban a formában, ahogy kérdezi: <b>igaz–hamis, párosítás, felsorolás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>.` : `Pontosan arra gyakorolsz, amit a tanár a felvételen mondott: <b>igaz–hamis, párosítás, felsorolás, kakukktojás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>. ${BANK.length} feladat, ebből <b>${ZHF.length} 🎯 tanár-kiemelt</b>.`}</p>
-        <div class="btn-row reveal"><a class="btn big-go" href="#/most">▶ Mit csináljak most?</a><a class="btn alt" href="#/tanar">🎯 Mit mondott a tanár?</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
+        <div class="btn-row reveal"><a class="btn big-go" href="#/most">▶ Mit csináljak most?</a>${kurHas() ? '<a class="btn alt" href="#/kurzus">🎓 Kurzus</a>' : ''}<a class="btn alt" href="#/tanar">🎯 Mit mondott a tanár?</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
         ${modeSwitch()}</section>
+      ${kurBanner()}
       <div class="stats">
         <div class="stat reveal"><div class="v" data-count="${st.known}">${st.known}</div><div class="l">feladat megy (${BANK.length}-ból)</div></div>
         <div class="stat reveal"><div class="v" data-count="${st.acc}%">${st.acc}%</div><div class="l">pontosság eddig</div></div>
@@ -796,6 +797,471 @@
     next();
   }
 
+  /* ---------- ZH-kurzus: tételenként animált videó + magyarázat + kérdések (data/kurzus/*.js) ---------- */
+  const KUR = KV.kurzus || {};
+  const KT = [];
+  kGroups().forEach(({ t, xs }) => xs.forEach((i) => { KT[i] = t; }));
+  const kLec = (i) => (KAJAK[i] ? KUR[KAJAK[i].ids[0]] || null : null);
+  const kurHas = () => KAJAK.some((k, i) => kLec(i));
+  const kurDone = (i) => !!(KAJAK[i] && S.kurzus[KAJAK[i].ids[0]]);
+  /* Kettes-út: a kettes (31 / 60) legbiztosabb, legolcsóbb pontjai, fontossági sorrendben: a piramis (7 pont), amit „esélyesnek” mondott,
+     ami tavaly is volt, az „5 db = 5 pont” felsorolások, a párosítósok. Kb. 1,5 óra. A teljes, 69 leckés kurzus kapcsolóval jön elő. */
+  const KETTES = [63, 1, 6, 9, 5, 19, 48, 15, 18, 10, 41, 42, 61, 53, 55, 45, 23, 27, 16, 20, 13].filter((i) => KAJAK[i]);
+  let KUT = '';
+  try { KUT = localStorage.getItem('kv.kut') || ''; } catch (e) { /* nincs tárhely */ }
+  const kOrder = () => (KUT === 'mind' || !KETTES.length ? KAJAK.map((k, i) => i) : KETTES);
+  const kurN = () => kOrder().filter(kurDone).length;
+  /* a következő még nem kész lecke az aktuális út sorrendjében (after: az a lecke, ami után keresünk) */
+  const kurNext = (after) => {
+    const o = kOrder(), f = (i) => kLec(i) && !kurDone(i), s0 = after == null ? 0 : o.indexOf(after) + 1;
+    for (let j = s0; j < o.length; j++) if (f(o[j])) return o[j];
+    const x = o.find(f);
+    return x == null ? -1 : x;
+  };
+  /* a lecke kérdései: az aktuális mód (mag / lista) feladatai, legalább 4, a többit a tétel gyors feladataiból pótolja */
+  const kurPool = (k) => {
+    const base = kIds(k).map(task).filter(Boolean), ids = new Set(base.map((f) => f.id));
+    const more = k.ids.filter((id) => !ids.has(id)).map(task).filter(Boolean).sort((a, b) => F.instant(b) - F.instant(a));
+    return base.concat(more.slice(0, Math.max(0, 4 - base.length)));
+  };
+  const IC = {
+    play: '<svg viewBox="0 0 24 24"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/></svg>',
+    prev: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M19 5.9v12.2a.9.9 0 0 1-1.4.75L9.3 12.75a.9.9 0 0 1 0-1.5l8.3-6.1A.9.9 0 0 1 19 5.9z"/></svg>',
+    next: '<svg viewBox="0 0 24 24"><rect x="16.4" y="5" width="2.6" height="14" rx="1"/><path d="M5 5.9v12.2a.9.9 0 0 0 1.4.75l8.3-6.1a.9.9 0 0 0 0-1.5L6.4 5.15A.9.9 0 0 0 5 5.9z"/></svg>',
+    von: '<svg viewBox="0 0 24 24"><path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z"/><path class="st" d="M15.6 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/></svg>',
+    voff: '<svg viewBox="0 0 24 24"><path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z"/><path class="st" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path class="st" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    redo: '<svg viewBox="0 0 24 24"><path class="st" d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 4.5V9H9"/></svg>',
+  };
+  /* inline szöveg (<b>, <i>, <br>) szavakra bontva, hogy szavanként animálható legyen */
+  function wsplit(html) {
+    let n = 0, b = 0, it = 0;
+    return String(html || '').split(/(<br\s*\/?>|<\/?[bi]>)/i).map((p) => {
+      const tg = p.toLowerCase();
+      if (/^<br/.test(tg)) return '<br>';
+      if (tg === '<b>' || tg === '</b>') { b += tg === '<b>' ? 1 : -1; return ''; }
+      if (tg === '<i>' || tg === '</i>') { it += tg === '<i>' ? 1 : -1; return ''; }
+      return p.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w${b > 0 ? ' k' : ''}${it > 0 ? ' it' : ''}" style="--i:${n++}">${w}</span>` : w)).join('');
+    }).join('');
+  }
+  const itemHTML = (x) => { const [a, s] = String(x).split('|'); return `<span class="it-a">${a}</span>${s ? `<span class="it-s">${s}</span>` : ''}`; };
+  const SC_COL = { zh: '#ff9f0a', horog: '#bf5af2', def: '#0a84ff', vs: '#ff375f', nagy: '#64d2ff' };
+  const estDur = (sc, sp) => Math.max(3.6, (String(sc.say || '').length / 14.5 + 0.8) / sp);
+  function sceneHTML(sc, u, dur) {
+    const n = (sc.items || []).length, head = sc.h && sc.t !== 'def' && sc.t !== 'zh' ? `<p class="sc-h">${sc.h}</p>` : '';
+    const B = {
+      cim: () => `<div class="sc-ico">${sc.ico || u.ico || '🎓'}</div><h2 class="sc-title">${wsplit(sc.h)}</h2>${sc.s ? `<p class="sc-sub">${sc.s}</p>` : ''}`,
+      nagy: () => { const L = String(sc.v).replace(/<[^>]+>/g, '').length; return `<div class="sc-big${L > 22 ? ' xlong' : L > 9 ? ' long' : ''}"${/^\d{1,6}$/.test(String(sc.v).trim()) ? ` data-n="${String(sc.v).trim()}"` : ''}>${sc.v}</div>${sc.s ? `<p class="sc-sub">${sc.s}</p>` : ''}`; },
+      lista: () => `${head}<ol class="sc-list${n > 4 ? ' two' : ''}${n > 6 ? ' many' : ''}">${sc.items.map((x, i) => `<li style="--i:${i}"><i>${i + 1}</i><span>${itemHTML(x)}</span></li>`).join('')}</ol>`,
+      vs: () => `${head}<div class="sc-vs"><div class="vs-a"><b>${sc.a[0]}</b><span>${sc.a[1]}</span></div><div class="vs-x">VS</div><div class="vs-b"><b>${sc.b[0]}</b><span>${sc.b[1]}</span></div></div>`,
+      lanc: () => `${head}<div class="sc-chain${n > 3 ? ' many' : ''}${n > 5 ? ' wrap' : ''}">${sc.items.map((x, i) => `${i ? `<em style="--i:${i}"><svg viewBox="0 0 24 24"><path class="st" d="M4 12h15M13 6l6 6-6 6"/></svg></em>` : ''}<div style="--i:${i}">${itemHTML(x)}</div>`).join('')}</div>`,
+      reteg: () => `${head}<div class="sc-layers${sc.piramis ? ' pyr' : ''}">${sc.items.map((x, i) => `<div style="--i:${i};--w:${sc.piramis ? Math.round(30 + (70 * (i + 1)) / n) : 100}%;--m:${Math.round((i / Math.max(1, n - 1)) * 70)}%">${itemHTML(x)}</div>`).join('')}</div>${sc.s ? `<p class="sc-sub">${sc.s}</p>` : ''}`,
+      def: () => `<p class="sc-tag">📖 ${sc.h}</p><blockquote class="sc-def">${wsplit(sc.v)}</blockquote>`,
+      ikonok: () => `${head}<div class="sc-icons${n > 4 ? ' many' : ''}">${sc.items.map((x, i) => { const [e, l] = String(x).split('|'); return `<div style="--i:${i}"><span>${e}</span><b>${l || ''}</b></div>`; }).join('')}</div>`,
+      zh: () => `<p class="sc-tag">📝 ${sc.h}</p><p class="sc-q">${wsplit(sc.v)}</p>${sc.s ? `<div class="sc-ans"><span>✓</span><div>${sc.s}</div></div>` : ''}`,
+      horog: () => `<div class="sc-hook"><span class="hk-ic">🧠</span><p class="sc-tag">Így jegyezd meg</p><p class="hk-v">${sc.v}</p></div>`,
+    }[sc.t];
+    const inner = B ? B() : '', nw = (inner.match(/class="w[ "]/g) || []).length;
+    const wd = nw ? Math.min(0.16, (dur * 0.5) / nw) : 0, st = n ? Math.min(1.15, (dur * 0.6) / n) : 0;
+    return `<div class="sc t-${sc.t}" style="--dur:${dur.toFixed(2)}s;--st:${st.toFixed(2)}s;--wd:${wd.toFixed(3)}s">${inner}</div><i class="kp-sweep"></i>`;
+  }
+  /* karaoke-felirat: ha van legyártott hang, a szavak pontos kezdőidejével (ts), különben egyenletesen elosztva */
+  const capHTML = (say, dur, ts, sp = 1) => { const ws = String(say || '').split(/\s+/).filter(Boolean), d = (dur * 0.9) / Math.max(1, ws.length); return ws.map((w, j) => `<span style="--d:${(ts && ts[j] != null ? ts[j] / sp : j * d).toFixed(2)}s">${esc(w)}</span>`).join(' '); };
+  const huVoice = () => (TTS.ok ? speechSynthesis.getVoices().find((x) => /^hu/i.test(x.lang)) : null);
+  /* felolvasás mondatonként (a hosszú megszólalásokat egyes böngészők félbevágják); a végén onend */
+  function speakSeq(txt, sp, onend) {
+    if (!TTS.ok) { if (onend) onend(); return; }
+    speechSynthesis.cancel();
+    const parts = String(txt).replace(/<[^>]+>/g, ' ').replace(/[→←·•|„”]/g, ' ').match(/[^.!?]+[.!?]*/g) || [String(txt)];
+    const v = huVoice();
+    parts.map((p) => p.trim()).filter(Boolean).forEach((p, j, arr) => {
+      const ut = new SpeechSynthesisUtterance(p);
+      ut.lang = 'hu-HU'; ut.rate = Math.min(2, 1.05 * sp);
+      if (v) ut.voice = v;
+      if (j === arr.length - 1 && onend) { ut.onend = onend; ut.onerror = onend; }
+      speechSynthesis.speak(ut);
+    });
+  }
+  /* előre legyártott neurális felolvasás (tools/hang.py → data/hang.js + hang/<lecke>/*.mp3, Noémi hangja).
+     A szöveg hash-e mutatja, hogy a hang még a mostani szöveghez tartozik-e; ha nincs vagy elavult, a böngésző felolvasója jön. */
+  const HANG = KV.hang || {};
+  const sh = (s) => { let h = 5381; for (const c of String(s)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+  const xText = (r) => r.h + '\n' + r.html;
+  const clip = (u, kind, j, txt) => { const m = HANG[u.key] && (HANG[u.key][kind] || [])[j]; return m && m[0] === sh(txt) ? { src: `hang/${u.key}/${kind}${j}.mp3?h=${m[0]}`, dur: m[1], ws: m[2] } : null; };
+  const AU = typeof Audio === 'function' ? new Audio() : null, PRE = typeof Audio === 'function' ? new Audio() : null;
+  if (PRE) PRE.preload = 'auto';
+  const canVoice = (u) => TTS.ok || !!(AU && HANG[u.key]);
+  /* a kurzus hangja külön beállítás (alapból be), hogy a feladatoknál ne kapcsolja be a böngésző felolvasóját */
+  const KVOICE = { on: (() => { try { return localStorage.getItem('kv.khang') !== '0'; } catch (e) { return true; } })(), set(v) { this.on = v; try { localStorage.setItem('kv.khang', v ? '1' : '0'); } catch (e) { /* nincs tárhely */ } } };
+  function stopVoice() {
+    if (AU) { AU.onended = AU.onerror = null; AU.pause(); }
+    if (TTS.ok) speechSynthesis.cancel();
+  }
+  function playClip(c, sp, onend, onfail) {
+    stopVoice();
+    if (!AU) { onfail(); return; }
+    let fired = false;
+    const end = (ok) => { if (fired) return; fired = true; AU.onended = AU.onerror = null; (ok ? onend : onfail)(); };
+    AU.onended = () => end(true);
+    AU.onerror = () => end(false);
+    AU.src = c.src;
+    AU.defaultPlaybackRate = AU.playbackRate = sp;
+    const pr = AU.play();
+    if (pr && pr.catch) pr.catch((e) => { if (!e || e.name !== 'AbortError') end(false); });
+  }
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+  /* a „videó”: jelenetek animálva, felirattal, felolvasással */
+  function kPlayer(host, u, o) {
+    const V = u.video, N = V.length;
+    const CV = canVoice(u), cl1 = (j) => clip(u, 'v', j, V[j].say);
+    let i = 0, playing = false, sp = 1, voice = CV && KVOICE.on, timer = null, fb = null, token = 0, ended = false;
+    const total = V.reduce((a, sc, j) => a + (cl1(j) ? cl1(j).dur : estDur(sc, 1)) + 0.7, 0);
+    host.innerHTML = `<div class="kp" style="--tc:${o.tc}">
+      <div class="kp-stage" tabindex="0" aria-label="Lecke-videó">
+        <div class="kp-bg"><i></i><i></i><i></i><b></b></div>
+        <div class="kp-segs">${V.map(() => '<span><i></i></span>').join('')}</div>
+        <div class="kp-brand">${u.ico} <span>${esc(u.cim)}</span></div>
+        <div class="kp-scene"></div>
+        <div class="kp-cap"><p></p></div>
+        <div class="kp-over kp-start"><div class="ks-ic">${u.ico}</div><h3>${esc(u.cim)}</h3><p>${N} jelenet · kb. ${mmss(total)}</p>
+          <div class="ks-btns">${CV ? `<button class="kp-go" data-v="1">${IC.play}<span>Lejátszás hanggal</span></button><button class="kp-go alt" data-v="0">Csak felirattal</button>` : `<button class="kp-go" data-v="0">${IC.play}<span>Lejátszás</span></button>`}</div></div>
+        <div class="kp-over kp-end" hidden><div class="ks-ic">🎬</div><h3>Ennyi volt a videó!</h3><p>Most jön a részletes magyarázat, aztán a kérdések.</p>
+          <div class="ks-btns"><button class="kp-go" data-a="tovabb"><span>Tovább: magyarázat</span> ▶</button><button class="kp-go alt" data-a="ujra">${IC.redo}<span>Újra</span></button></div></div>
+      </div>
+      <div class="kp-ctrl">
+        <button data-a="prev" aria-label="Előző jelenet" title="Előző (←)">${IC.prev}</button>
+        <button data-a="play" class="kp-pp" aria-label="Lejátszás / szünet" title="Lejátszás / szünet (szóköz)">${IC.play}</button>
+        <button data-a="next" aria-label="Következő jelenet" title="Következő (→)">${IC.next}</button>
+        <span class="kp-t">1 / ${N}</span><span class="kp-gap"></span>
+        ${CV ? `<button data-a="voice" class="kp-voice" aria-label="Felolvasás be / ki" title="Felolvasás (M)">${voice ? IC.von : IC.voff}</button>` : ''}
+        <button data-a="speed" class="kp-speed" title="Sebesség">1×</button>
+        <button data-a="full" aria-label="Teljes képernyő" title="Teljes képernyő (F)">${IC.full}</button>
+      </div></div>`;
+    const kp = $('.kp', host), stage = $('.kp-stage', host), scene = $('.kp-scene', host), cap = $('.kp-cap p', host), segs = [...host.querySelectorAll('.kp-segs i')];
+    const pp = $('.kp-pp', host), vb = $('.kp-voice', host);
+    const stopV = stopVoice;
+    const halt = () => { clearTimeout(timer); clearTimeout(fb); token++; stopV(); };
+    function countTo(el, to, secs) {
+      const from = to >= 1000 ? to - 72 : 0, t0 = performance.now(), my = token;
+      const tick = (now) => { if (my !== token || !el.isConnected) { el.textContent = to; return; } const p = Math.min(1, (now - t0) / (secs * 1000)); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
+    function fit() {
+      const el = scene.firstElementChild;
+      if (!el) return;
+      el.style.transform = '';
+      const H = scene.clientHeight, Wd = scene.clientWidth, h = el.scrollHeight, w = el.scrollWidth, r = Math.min(1, H / h, Wd / w);
+      if (r >= 1) return;
+      /* a túlméretes elemet a rács a tetejéhez igazítja (safe alignment), ezért a bal felső sarokból kicsinyítünk, és pontosan középre toljuk */
+      const k = Math.max(0.5, r * 0.97);
+      el.style.transformOrigin = '0 0';
+      el.style.transform = `translate(${((Wd - w * k) / 2 - el.offsetLeft).toFixed(1)}px, ${((H - h * k) / 2 - el.offsetTop).toFixed(1)}px) scale(${k.toFixed(3)})`;
+    }
+    /* a kép a felirat fölötti helyre kerül: hosszú feliratnál (főleg telefonon) feljebb húzódik, és ha kell, kicsinyül */
+    function layout() {
+      scene.style.bottom = '';
+      const def = parseFloat(getComputedStyle(scene).bottom) || 0, need = cap.offsetHeight + stage.clientHeight * 0.06;
+      if (need > def) scene.style.bottom = need.toFixed(1) + 'px';
+      fit();
+    }
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => layout()) : null;
+    if (ro) ro.observe(stage);
+    function show(k) {
+      halt();
+      ended = false;
+      $('.kp-end', host).hidden = true;
+      i = Math.max(0, Math.min(N - 1, k));
+      const sc = V[i], cl = voice ? cl1(i) : null, dur = cl ? cl.dur / sp : estDur(sc, sp);
+      stage.style.setProperty('--sc', SC_COL[sc.t] || o.tc);
+      stage.classList.toggle('paused', !playing);
+      scene.innerHTML = sceneHTML(sc, u, dur);
+      stage.scrollTop = stage.scrollLeft = 0; // a kilógó elemek miatt ne „görgessen el” a színpad (régi böngészők, overflow: clip nélkül)
+      cap.innerHTML = capHTML(sc.say, dur, cl && cl.ws, sp);
+      layout();
+      cap.parentElement.classList.remove('cap-in'); void cap.offsetWidth; cap.parentElement.classList.add('cap-in');
+      segs.forEach((s, j) => { s.style.transition = 'none'; s.style.width = j < i ? '100%' : '0%'; });
+      $('.kp-t', host).textContent = `${i + 1} / ${N}`;
+      const big = $('[data-n]', scene);
+      if (big && playing) countTo(big, +big.dataset.n, Math.min(1.8, dur * 0.35));
+      if (playing) run(sc, dur, cl);
+      else segs[i].style.width = '0%';
+    }
+    function run(sc, dur, cl) {
+      const my = token, seg = segs[i];
+      void seg.offsetWidth;
+      seg.style.transition = `width ${dur}s linear`; seg.style.width = '100%';
+      let fired = false;
+      const done = () => { if (fired || my !== token) return; fired = true; clearTimeout(fb); timer = setTimeout(() => { if (my === token) adv(); }, 700); };
+      const robot = () => { clearTimeout(fb); if (my !== token) return; speakSeq(sc.say, sp, done); fb = setTimeout(done, estDur(sc, sp) * 1800 + 3500); }; // ha a felolvasó nem jelez vissza
+      if (voice && cl) {
+        playClip(cl, sp, done, robot);
+        fb = setTimeout(done, dur * 1000 + 4000);
+        const nc = i < N - 1 ? cl1(i + 1) : null; // a következő jelenet hangja előre betöltve
+        if (PRE && nc && PRE.getAttribute('src') !== nc.src) PRE.src = nc.src;
+      } else if (voice) robot();
+      else timer = setTimeout(() => { if (my === token) adv(); }, dur * 1000 + 500);
+    }
+    function adv() { if (i < N - 1) show(i + 1); else finish(); }
+    function finish() {
+      halt();
+      setPlay(false, true);
+      ended = true;
+      segs.forEach((s) => { s.style.transition = 'none'; s.style.width = '100%'; });
+      $('.kp-end', host).hidden = false;
+      if (o.onEnd) o.onEnd();
+    }
+    function setPlay(v, quiet) {
+      playing = v;
+      kp.classList.toggle('playing', v);
+      if (v) kp.classList.add('started');
+      pp.innerHTML = v ? IC.pause : IC.play;
+      $('.kp-start', host).hidden = true;
+      if (quiet) return;
+      if (v) { if (ended) i = 0; show(i); }
+      else { const s = segs[i], w = s ? getComputedStyle(s).width : 0; halt(); if (s) { s.style.transition = 'none'; s.style.width = w; } stage.classList.add('paused'); }
+    }
+    function setVoice(v) {
+      voice = v && CV;
+      KVOICE.set(voice);
+      if (vb) vb.innerHTML = voice ? IC.von : IC.voff;
+      if (voice && !HANG[u.key] && TTS.ok && !huVoice() && speechSynthesis.getVoices().length) FX.toast('Nincs magyar hang telepítve: a felolvasás idegen akcentussal szólhat. Felirattal is megy.');
+      if (playing) show(i);
+    }
+    const full = () => {
+      if (document.fullscreenElement) return document.exitFullscreen();
+      if (kp.requestFullscreen) kp.requestFullscreen().catch(() => kp.classList.toggle('max'));
+      else kp.classList.toggle('max');
+    };
+    const act = (a) => {
+      if (a === 'play') setPlay(!playing);
+      else if (a === 'prev') { if (ended) setPlay(true, true); show(i - 1); }
+      else if (a === 'next') { if (i < N - 1) show(i + 1); else finish(); }
+      else if (a === 'voice') setVoice(!voice);
+      else if (a === 'speed') { sp = sp === 1 ? 1.25 : sp === 1.25 ? 1.5 : 1; $('.kp-speed', host).textContent = String(sp).replace('.', ',') + '×'; if (playing) show(i); }
+      else if (a === 'full') full();
+      else if (a === 'tovabb') { if (document.fullscreenElement) document.exitFullscreen(); kp.classList.remove('max'); if (o.next) o.next(); }
+      else if (a === 'ujra') { $('.kp-end', host).hidden = true; ended = false; i = 0; setPlay(true); }
+    };
+    host.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-v]');
+      if (go) { setVoice(go.dataset.v === '1'); i = 0; setPlay(true); stage.focus({ preventScroll: true }); return; }
+      const b = e.target.closest('[data-a]');
+      if (b) { act(b.dataset.a); return; }
+      if (e.target.closest('.kp-scene, .kp-cap') && !ended) setPlay(!playing); // a képre koppintás = szünet / tovább
+    });
+    const onVis = () => { if (document.hidden && playing) setPlay(false); };
+    document.addEventListener('visibilitychange', onVis);
+    show(0);
+    return {
+      key(e) {
+        if (e.key === ' ' || e.key === 'k' || e.key === 'K') { if ($('.kp-start', host).hidden) setPlay(!playing); else { setVoice(CV && KVOICE.on); setPlay(true); } return true; }
+        if (e.key === 'ArrowLeft') { act('prev'); return true; }
+        if (e.key === 'ArrowRight') { act('next'); return true; }
+        if (e.key === 'f' || e.key === 'F') { full(); return true; }
+        if ((e.key === 'm' || e.key === 'M') && CV) { act('voice'); return true; }
+        return false;
+      },
+      stop() { halt(); if (ro) ro.disconnect(); document.removeEventListener('visibilitychange', onVis); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); },
+    };
+  }
+
+  const kurBanner = () => {
+    if (!kurHas()) return '';
+    const nx = kurNext(), n = kurN();
+    if (nx < 0) return '';
+    const u = kLec(nx);
+    return `<a class="next-card kur-banner" href="#/kurzus/${nx}" style="--tc:${(KT[nx] || {}).c || '#bf5af2'}"><div class="nc-ic">${u.ico}</div><div class="nc-body"><div class="nc-k">🎓 ${KUT === 'mind' ? 'ZH-kurzus' : 'Kettes-út'} · ${n} / ${kOrder().length} lecke kész</div><div class="nc-t">${esc(u.cim)}</div><div class="nc-why">Animált videó felolvasással, magyarázat, aztán rövid kérdések. Kb. ${u.perc} perc.</div></div><div class="nc-go" aria-hidden="true">▶</div></a>`;
+  };
+  /* #/kurzus — a térkép: Kettes-út (egy ösvény, fontossági sorrendben) vagy mind a 69 lecke fejezetenként */
+  function viewKurzus() {
+    if (!kurHas()) return empty('🛠️', 'A kurzus még készül', 'Addig a témánkénti leckék és a Tanár-grind megvannak.', '<div class="btn-row"><a class="btn" href="#/leckek">📚 Leckék</a><a class="btn alt" href="#/grind?k=all">🔥 Tanár-grind</a></div>');
+    const ord = kOrder(), mind = KUT === 'mind', n = kurN(), tot = ord.length, nx = kurNext(), pct = Math.round((n / tot) * 100);
+    const mins = ord.reduce((a, i) => a + (kLec(i) ? kLec(i).perc : 0), 0), ready = ord.filter((i) => kLec(i)).length;
+    const node = (i, j) => {
+      const u = kLec(i), d = kurDone(i), cur = i === nx, x = Math.round(Math.sin(j * 0.9 + 0.4) * 64), t = KT[i] || TEMAK[0];
+      return `<div class="kn-row reveal"><a class="kn${d ? ' done' : ''}${cur ? ' cur' : ''}${u ? '' : ' soon'}" href="#/kurzus/${i}" style="--x:${x}${mind ? '' : `;--tc:${t.c}`}">
+        <span class="kn-dot"><span class="kn-e">${u ? u.ico : '🛠️'}</span>${d ? '<em>✓</em>' : ''}${cur ? '<s>Kezdd itt</s>' : ''}</span>
+        <span class="kn-t"><b>${esc(u ? u.cim : KAJAK[i].s)}</b><small>${mind ? `${i + 1}. lecke` : `${j + 1}. · ${t.g} ${esc(t.short)}`} · ${u ? `${u.perc} perc · ${kurPool(KAJAK[i]).length} kérdés` : 'készül'}${d ? ' · ✓ kész' : ''}</small></span></a></div>`;
+    };
+    const path = mind
+      ? kGroups().map(({ t, xs }, gi) => { const d = xs.filter(kurDone).length; return `<section class="kur-ch" style="--tc:${t.c}">
+        <div class="kur-ch-head reveal"><span class="kur-ch-n">${gi + 1}. fejezet · ${xs.length} lecke</span><h2>${t.g} ${esc(t.title)}</h2>
+          <div class="kur-ch-bar"><i style="width:${Math.round((d / xs.length) * 100)}%"></i></div><span class="kur-ch-p">${d} / ${xs.length}</span></div>
+        <div class="kur-path">${xs.map(node).join('')}</div></section>`; }).join('')
+      : `<section class="kur-ch kur-k2" style="--tc:#bf5af2">
+        <div class="kur-ch-head reveal"><span class="kur-ch-n">🎯 Kettes-út · ${tot} lecke · kb. ${fmt1(mins / 60)} óra</span><h2>A kettes 31 pont a 60-ból. Ezek adják a legbiztosabbakat.</h2>
+          <div class="kur-ch-bar"><i style="width:${pct}%"></i></div><span class="kur-ch-p">${n} / ${tot}</span>
+          <p class="kur-why">Fontossági sorrendben: a piramis (kapásból 7 pont), amit a tanár „esélyesnek” mondott, ami tavaly is volt, az „5 db = 5 pont” felsorolások és a párosítósok. Ha ezek mennek, a kettes megvan.</p></div>
+        <div class="kur-path">${ord.map(node).join('')}</div></section>`;
+    mount(`<div class="wrap kur">
+      <section class="hero kur-hero"><p class="eyebrow">🎓 ZH-kurzus · ${mind ? `mind a ${tot} lecke` : 'Kettes-út'} · kb. ${fmt1(mins / 60)} óra${ready < tot ? ` · ${ready} kész a ${tot}-ből` : ''}</p>
+        <h1 class="h-hero word-rise">${mind ? 'Tanuld meg, <span class="grad-text">amit kérdez.</span>' : 'Kettes, <span class="grad-text">vizsga nélkül.</span>'}</h1>
+        <p class="lead reveal">${mind ? 'Minden, amiről a tanár mondta, hogy lesz' : `A ${tot} legbiztosabb pont`}, egy-egy rövid leckében: <b>animált videó felolvasással</b>, <b>könnyen emészthető magyarázat</b>, a végén <b>rövid kérdések</b>, amíg mind megy.</p>
+        <div class="g-stats kur-stats reveal">${FX.ring(pct, `<span class="pct">${n}</span>`, true)}
+          <div><div class="g-est">${n} <small>/ ${tot} lecke kész</small></div>
+          <div class="g-sub">${nx >= 0 ? `Következik: <b>${esc(kLec(nx).cim)}</b>` : `<b>${mind ? 'Minden lecke kész!' : 'A Kettes-út kész!'}</b> Jöhet a ZH-szimuláció.`}</div></div></div>
+        <div class="btn-row reveal">${nx >= 0 ? `<a class="btn big-go" href="#/kurzus/${nx}">▶ ${n ? 'Folytatás' : 'Kezdés'}</a>` : '<a class="btn big-go" href="#/zh">⏱️ ZH-szimuláció</a>'}<a class="btn alt" href="#/piramis">🔺 Piramis</a><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a></div>
+        <div class="seg km-seg kur-seg reveal" role="group" aria-label="Melyik út"><button data-kut=""${mind ? '' : ' class="on"'}>🎯 Kettes-út <small>${KETTES.length}</small></button><button data-kut="mind"${mind ? ' class="on"' : ''}>📚 Mind a ${KAJAK.length} <small>~${fmt1(KAJAK.reduce((a, k, i) => a + (kLec(i) ? kLec(i).perc : 0), 0) / 60)} óra</small></button></div></section>
+      ${path}
+      <p class="kur-old reveal">${mind ? '' : `Több időd van? <button class="linkish" data-kut="mind">📚 Mind a ${KAJAK.length} lecke</button> · `}<a href="#/leckek">📚 Témánkénti leckék</a> · <a href="#/tanar">🎯 A tanár listája</a></p>
+    </div>`);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-kut]');
+    if (!b) return;
+    KUT = b.dataset.kut;
+    try { localStorage.setItem('kv.kut', KUT); } catch (er) { /* nincs tárhely */ }
+    route();
+  });
+
+  /* #/kurzus/<i> — egy lecke: ① videó → ② magyarázat → ③ kérdések */
+  function viewKurzusLesson(ix) {
+    const i = +ix, k = KAJAK[i], u = kLec(i);
+    if (!k) return viewKurzus();
+    if (!u) return empty('🛠️', 'Ez a lecke még készül', esc(k.s), `<div class="btn-row"><a class="btn" href="#/grind?k=${i}&go=1">🔥 A feladatai most</a><a class="btn alt" href="#/kurzus">← Kurzus</a></div>`);
+    const t = KT[i] || TEMAK[0], key = k.ids[0], pool = kurPool(k), ord = kOrder(), oi = ord.indexOf(i), prv = oi > 0 ? ord[oi - 1] : null, nxt = oi >= 0 && oi < ord.length - 1 ? ord[oi + 1] : null;
+    let step = 0, player = null, keyH = null, seen = { 1: false, 2: false };
+    setTone(t.c);
+    const v = mount(`<div class="wrap kl" style="--tc:${t.c}">
+      <div class="kl-top"><a class="kl-back" href="#/kurzus">← Kurzus</a><span class="kl-pos">${t.g} ${esc(t.short)} · ${oi >= 0 ? `${KUT === 'mind' ? '' : '🎯 Kettes-út · '}${oi + 1}. / ${ord.length}` : `${i + 1}. tétel`}</span>
+        <span class="kl-nav">${prv != null ? `<a href="#/kurzus/${prv}" aria-label="Előző lecke">‹</a>` : ''}${nxt != null ? `<a href="#/kurzus/${nxt}" aria-label="Következő lecke">›</a>` : ''}</span></div>
+      <header class="kl-head"><div class="kl-ico">${u.ico}</div><div class="kl-ht">
+        <p class="kl-meta"><span>${k.ts ? `🎙️ felvétel ${esc(k.ts)}` : '📝 a ti listátokon'}</span><span>⏱ ${u.perc} perc</span><span>❓ ${pool.length} kérdés</span>${kurDone(i) ? '<span class="ok">✓ kész</span>' : ''}</p>
+        <h1 class="kl-title">${esc(u.cim)}</h1><p class="kl-said">„${esc(k.s)}”</p></div></header>
+      <nav class="kl-steps" aria-label="A lecke lépései">
+        <button data-step="1"><b>1</b><span>Videó</span></button><i></i><button data-step="2"><b>2</b><span>Magyarázat</span></button><i></i><button data-step="3"><b>3</b><span>Kérdések</span></button></nav>
+      <div class="kl-body" id="klBody"></div></div>`);
+    const body = $('#klBody', v);
+    function go(s, noScroll) {
+      if (player) { player.stop(); player = null; }
+      keyH = null;
+      if (step) seen[step] = true;
+      step = s;
+      v.querySelectorAll('[data-step]').forEach((b) => { const n = +b.dataset.step; b.classList.toggle('on', n === s); b.classList.toggle('done', !!seen[n] && n !== s); });
+      body.classList.remove('kl-in'); void body.offsetWidth; body.classList.add('kl-in');
+      if (s === 1) {
+        body.innerHTML = `<div id="kpHost"></div><p class="kl-tip">Tipp: <span class="kbd">Szóköz</span> szünet · <span class="kbd">←</span> <span class="kbd">→</span> jelenetek · koppints a képre a megállításhoz. <button class="linkish" id="klSkip">Kihagyom, jöhet a magyarázat ▶</button></p>`;
+        player = kPlayer($('#kpHost', body), u, { tc: t.c, onEnd: () => { seen[1] = true; }, next: () => go(2) });
+        keyH = (e) => player && player.key(e);
+        $('#klSkip', body).addEventListener('click', () => go(2));
+      }
+      if (s === 2) explain();
+      if (s === 3) quiz();
+      FX.reveal(body);
+      if (!noScroll) { const st = $('.kl-steps', v); window.scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + window.scrollY - 70), behavior: 'smooth' }); }
+    }
+    function explain() {
+      body.innerHTML = `<div class="kx">
+        <div class="kx-one reveal"><span class="kx-lbl">⚡ A lényeg egy mondatban</span><p>${u.egy}</p></div>
+        <div class="kx-parts">${u.reszek.map((r, j) => `<section class="kx-part reveal"><div class="kx-n">${j + 1}</div><div class="kx-c"><div class="kx-h"><h3>${esc(r.h)}</h3>${canVoice(u) ? `<button class="kx-say" data-say="${j}" aria-label="Felolvasás" title="Felolvasás">${IC.von}</button>` : ''}</div>${r.html}</div></section>`).join('')}</div>
+        <div class="kx-duo"><div class="kx-card kx-has reveal"><span class="kx-lbl">💡 Hasonlat</span><p>${u.hasonlat}</p></div>
+          <div class="kx-card kx-hook reveal"><span class="kx-lbl">🧠 Így jegyezd meg</span><p>${u.horog}</p></div></div>
+        ${(u.csapdak || []).length ? `<div class="kx-card kx-trap reveal"><span class="kx-lbl">⚠️ Csapdák, amikbe a ZH-n bele lehet futni</span><ul>${u.csapdak.map((c) => `<li>${c}</li>`).join('')}</ul></div>` : ''}
+        <div class="kx-zh reveal"><span class="kx-lbl">📝 Így kérdezheti a ZH-n</span><p class="kx-q">${u.zh.kerdes}</p>
+          <p class="muted">Mondd el magadban vagy írd le, aztán nézd meg, mire jár a teljes pont.</p>
+          <button class="btn alt" id="kxShow">👀 Mutasd a mintaválaszt</button><div class="kx-a" hidden>${u.zh.valasz}</div></div>
+        <div class="btn-row"><button class="btn big-go" id="kxGo">Jöhetnek a kérdések ▶ <small>${pool.length} db</small></button><button class="btn alt" id="kxVid">${IC.redo} Videó újra</button></div></div>`;
+      $('#kxShow', body).addEventListener('click', (e) => { const a = $('.kx-a', body); a.hidden = false; e.currentTarget.remove(); a.classList.add('pop-in'); });
+      $('#kxGo', body).addEventListener('click', () => go(3));
+      $('#kxVid', body).addEventListener('click', () => go(1));
+      body.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => {
+        const on = b.classList.contains('on');
+        body.querySelectorAll('[data-say].on').forEach((x) => x.classList.remove('on'));
+        if (on) { stopVoice(); return; }
+        const j = +b.dataset.say, r = u.reszek[j], off = () => b.classList.remove('on');
+        const robot = () => speakSeq(r.h + '. ' + r.html.replace(/<\/(p|li|h\d)>/g, '. ').replace(/<[^>]+>/g, ' '), 1, off);
+        b.classList.add('on');
+        const c = clip(u, 'x', j, xText(r));
+        if (c) playClip(c, 1, off, robot); else robot();
+      }));
+    }
+    function quiz() {
+      const q = pool.map((f) => ({ f, miss: 0 })), total = q.length;
+      let cur = null, phase = 'ans', ctl = null, adv = null, firstOk = 0, done = 0, combo = 0;
+      const bar = () => `<div class="kq-bar"><div class="track"><i style="width:${(done / total) * 100}%"></i></div><span class="streak">${combo >= 3 ? '🔥 ' + combo : ''}</span><span class="cnt">${done} / ${total} megy</span></div>`;
+      function next() {
+        clearTimeout(adv);
+        phase = 'ans';
+        if (!q.length) return finish();
+        cur = q[0];
+        const f = cur.f, inst = F.instant(f);
+        body.innerHTML = `${bar()}<div class="qcard kq-card" style="--tc:${t.c}"><div class="qmeta"><span class="tag">${F.ICO && F.ICO[f.tip] ? F.ICO[f.tip] + ' ' : ''}${F.LBL[f.tip] || ''}</span>${cur.miss ? '<span class="tag multi">🔁 Még egyszer</span>' : ''}</div>
+          <h2 class="qtext">${esc(f.q)}</h2><div class="task"></div>
+          <div class="qfoot"><span class="hint">${hintFor(f)}</span><button class="btn sm" id="kqGo"${inst ? ' style="visibility:hidden"' : ''} disabled>Ellenőrzés</button></div></div>`;
+        const b = $('#kqGo', body);
+        ctl = F.mount($('.task', body), f, { ready: (x) => { if (phase === 'ans') b.disabled = !x; }, auto: check, submit: check });
+        b.addEventListener('click', () => (phase === 'ans' ? check() : nextQ()));
+      }
+      function check() {
+        if (phase !== 'ans') return;
+        phase = 'fb';
+        const r = ctl.show(), b = $('#kqGo', body);
+        b.style.visibility = 'visible'; b.disabled = false; b.textContent = 'Tovább →';
+        if (F.instant(cur.f) && r.ok) adv = setTimeout(nextQ, 800);
+        else b.focus({ preventScroll: true });
+        const fx = $('.fbx', body);
+        if (fx) fx.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      function nextQ() {
+        clearTimeout(adv);
+        if (phase !== 'fb') return;
+        phase = 'done';
+        const f = cur.f, r = ctl.result() || ctl.grade();
+        record(f.id, r.ok);
+        q.shift();
+        if (r.ok) {
+          done++; combo++;
+          if (!cur.miss) firstOk++;
+          S.g[f.id] = S.g[f.id] >= 1 ? 2 : 1;
+          if (combo % 5 === 0) FX.toast(`🔥 ${combo} egymás után!`);
+        } else { combo = 0; cur.miss++; S.g[f.id] = 0; q.splice(Math.min(q.length, 2), 0, cur); }
+        save();
+        const card = $('.qcard', body);
+        if (card) { card.classList.add('out'); setTimeout(next, 190); } else next();
+      }
+      function finish() {
+        phase = 'end';
+        const first = !S.kurzus[key];
+        S.kurzus[key] = { d: Date.now(), ok: firstOk, n: total };
+        if (first) bump(true, 30);
+        save();
+        seen[3] = true;
+        v.querySelectorAll('[data-step]').forEach((b) => b.classList.add('done'));
+        FX.confetti(220);
+        const nx = kurNext(i), n = kurN(), tot = kOrder().length, nu = nx >= 0 ? kLec(nx) : null;
+        body.innerHTML = `<div class="kq-done"><div class="kd-burst"><span>🏆</span></div>
+          <p class="eyebrow">Lecke kész${first ? ' · +30 XP' : ''}</p><h2 class="h-sec">${firstOk === total ? 'Hibátlan! 🔥' : 'Megvan!'}</h2>
+          <p class="lead">${firstOk} / ${total} kérdés elsőre jó${firstOk < total ? ', a többit addig hoztuk vissza, amíg ment.' : '.'}</p>
+          <div class="kd-prog"><div class="track"><i style="width:${Math.round((n / tot) * 100)}%"></i></div><span>${n} / ${tot} lecke kész${KUT === 'mind' ? '' : ' a Kettes-úton'}</span></div>
+          ${nu ? `<a class="next-card kd-next" href="#/kurzus/${nx}" style="--tc:${(KT[nx] || t).c}"><div class="nc-ic">${nu.ico}</div><div class="nc-body"><div class="nc-k">Következő lecke · ${nu.perc} perc</div><div class="nc-t">${esc(nu.cim)}</div><div class="nc-why">${esc(KAJAK[nx].s)}</div></div><div class="nc-go" aria-hidden="true">▶</div></a>` : `<p class="lead"><b>${KUT === 'mind' ? 'Az összes lecke kész!' : 'A Kettes-út kész!'}</b> Most a ZH-szimuláció jön${KUT === 'mind' ? '' : ', utána, ha van még időd, a többi lecke'}.</p>`}
+          <div class="btn-row">${nu ? '' : '<a class="btn big-go" href="#/zh">⏱️ ZH-szimuláció</a>'}<a class="btn alt" href="#/kurzus">🗺️ Térkép</a><button class="btn alt" id="kdRe">${IC.redo} Lecke újra</button></div></div>`;
+        $('#kdRe', body).addEventListener('click', () => go(1));
+      }
+      keyH = (e) => {
+        if (phase === 'end') return false;
+        const typing = e.target.closest && e.target.closest('input, textarea');
+        if (phase === 'ans' && !typing && ctl && ctl.key(e)) return true;
+        if (phase === 'ans' && !typing && e.key === 'Enter' && !$('#kqGo', body).disabled && !F.instant(cur.f)) { check(); return true; }
+        if (phase === 'fb' && !typing && (e.key === 'Enter' || e.key === 'ArrowRight')) { if (e.target.closest && e.target.closest('button') && e.key === 'Enter') return false; nextQ(); return true; }
+        return false;
+      };
+      if (!q.length) { body.innerHTML = '<div class="empty"><div class="e">🤷</div><p>Ehhez a leckéhez nincs kérdés.</p></div>'; return; }
+      next();
+    }
+    v.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => go(+b.dataset.step)));
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !keyH) return;
+      const el = e.target.closest ? e.target.closest('input, textarea, a, button') : null;
+      if (step === 1 && el && (e.key === ' ' || e.key === 'Enter' || el.matches('input, textarea'))) return; // a fókuszált gomb maga kezeli
+      if (keyH(e)) e.preventDefault();
+    };
+    document.addEventListener('keydown', onKey);
+    cleanup = () => { document.removeEventListener('keydown', onKey); if (player) player.stop(); stopVoice(); };
+    go(1, true);
+  }
+
   /* ---------- ZH-szimuláció: 60 pont, a tanár formátumában, javítás a végén ---------- */
   function pickW(fs, k, used) {
     const out = [], cand = fs.filter((f) => !used.has(f.id));
@@ -1263,7 +1729,9 @@
     if (S.pir.best < 7 && T.hulladek) return { href: '#/piramis', ic: '🔺', c: '#30d158', title: 'Hulladék-piramis: 7 pont egy rajzért', why: 'A tanár szerint „kapásból 7 pont” — a ZH legolcsóbb pontjai. Építsd fel hibátlanul.', perc: 3 };
     const due = dueIds(), urgent = due.filter((id) => S.srs[id].b <= 1).length;
     if (urgent >= 4 || due.length >= 12) return { href: '#/feladat?mode=most', ic: '🔁', c: '#ff375f', title: `Ismétlés: ${Math.min(Math.max(due.length, 10), 12)} feladat`, why: 'Ezeket most kezded elfelejteni — ilyenkor a legolcsóbb visszahozni őket.', perc: 5 };
-    const fresh = TEMAK.slice().sort((a, b) => b.w - a.w || a.no - b.no).find((t) => L[t.id] && t.w >= 2 && !storyDone(t.id));
+    const kc = kurHas() ? kurNext() : -1;
+    if (kc >= 0) { const u = kLec(kc); return { href: '#/kurzus/' + kc, ic: u.ico, c: (KT[kc] || {}).c || '#bf5af2', title: `${KUT === 'mind' ? 'Kurzus' : 'Kettes-út'}: ${u.cim}`, why: `Animált videó felolvasással, magyarázat, aztán rövid kérdések, amíg megy. ${kurN()} / ${kOrder().length} lecke kész.`, perc: u.perc }; }
+    const fresh = (!STRICT || !kurHas()) && TEMAK.slice().sort((a, b) => b.w - a.w || a.no - b.no).find((t) => L[t.id] && t.w >= 2 && !storyDone(t.id));
     if (fresh) return { href: '#/sztori/' + fresh.id, ic: fresh.g, c: fresh.c, title: `${fresh.no}. lecke fókusz módban: ${fresh.short}`, why: `ZH-súly ${'●'.repeat(fresh.w)}. Kártyánként, animálva, közben kérdésekkel — utána jönnek a kiemelt feladatok.`, perc: L[fresh.id].perc };
     const kn = STRICT ? KAJAK.findIndex((k) => !kDone(k)) : -1;
     if (kn >= 0) return { href: '#/grind?k=all', ic: '🔥', c: '#ff453a', title: `Tanár-grind: ${KAJAK.filter(kDone).length} / ${KAJAK.length} kipipálva`, why: `Csak amit a tanár mondott, az ő sorrendjében. Következik: ${KAJAK[kn].s}`, perc: 15 };
@@ -1287,7 +1755,7 @@
       <a class="next-card" href="${p.href}" id="goNext" style="--tc:${p.c}"><div class="nc-ic">${p.ic}</div>
         <div class="nc-body"><div class="nc-k">Most ezt · kb. ${p.perc} perc</div><div class="nc-t">${esc(p.title)}</div><div class="nc-why">${esc(p.why)}</div></div><div class="nc-go" aria-hidden="true">▶</div></a>
       <div class="coach-alt reveal"><span>Inkább mást?</span>
-        ${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
+        ${kurHas() ? '<a class="chip" href="#/kurzus">🎓 Kurzus</a>' : ''}${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
       <div class="grid grid-2 coach-stats">
         <div class="card reveal"><h3 class="h-card">Mai adag</h3>${FX.ring(Math.min(100, Math.round((todayN / goal) * 100)), `<span class="pct">${todayN}</span>`)}<p class="muted">válasz ma · cél: ${goal}</p></div>
         <div class="card reveal"><h3 class="h-card">Ismétlésre vár</h3><div class="big-n">${due}</div><p class="muted">A rossz válaszokat 2 perc múlva, a jókat egyre ritkábban hozza vissza.</p></div></div>
@@ -1301,6 +1769,7 @@
     const tile = (href, ic, mc, t, d, n) => `<a class="mode reveal" href="${href}" style="--mc:${mc}"><div class="ic">${ic}</div><div class="t">${t}</div><div class="d">${d}</div><div class="n">${n}</div></a>`;
     const cnt = (tip) => BANK.filter((f) => f.tip === tip).length;
     return `<div class="grid grid-3">
+      ${kurHas() ? tile('#/kurzus', '🎓', '#bf5af2', KUT === 'mind' ? 'ZH-kurzus' : 'ZH-kurzus: Kettes-út', `${KUT === 'mind' ? `Mind a ${KAJAK.length} dolog, amit a tanár mondott` : `A legbiztosabb pontok ${KETTES.length} rövid leckében`}: animált videó felolvasással, magyarázat, aztán rövid kérdések, amíg megy.`, `${kurN()} / ${kOrder().length} lecke kész`) : ''}
       ${STRICT ? tile('#/grind?k=all', '🔥', '#ff453a', 'Tanár-grind', `A tanár ${KAJAK.length} dolga az ő sorrendjében, amíg mind megy. Amit rontasz, visszajön, ami kétszer jó, kiesik. A kész dolgok kipipálódnak.`, `${KAJAK.filter(kDone).length} / ${KAJAK.length} kipipálva`) : ''}
       ${STRICT ? '' : tile('#/grind?zh=1', '🎯', '#ff453a', 'Grind — a tanár kiemeltjei', 'Vegyesen minden ZH-feladattípus abból, amit a tanár említett. Amit rontasz, visszajön; ami kétszer megy, kiesik.', `${gStats(ZHF).m} / ${ZHF.length} megy`)}
       ${tile('#/zh', '⏱️', '#ff9f0a', 'ZH-szimuláció', '60 pont a tanár formátumában: piramis, felsorolás, párosítás, fogalom, igaz–hamis. Javítás és jegy a végén.', S.zh.length ? `legjobb: ${fmt1(Math.max(...S.zh.map((x) => x.p)))} / 60` : 'Főpróba')}
