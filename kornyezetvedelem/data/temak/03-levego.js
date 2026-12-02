@@ -480,6 +480,23 @@ KV.add({
       f: 'o. 17', zh: '08:29' },
     { id: 'le-sor03', t: 'levego', tip: 'sor', q: 'Állítsa sorba, hogyan alakul a Los Angeles-i szmog egy nyári napon!',
       o: ['Reggeli csúcsforgalom: megindul a kibocsátás', 'Az UV hatására fotokémiai reakciók indulnak (NO₂, ózon)', 'Déli órák: a legnagyobb koncentráció', 'Éjjel: az ózonértékek csökkennek'],
-      f: 'o. 54–55', zh: '09:53' }
+      f: 'o. 54–55', zh: '09:53' },
+    /* ---------- a 11.26-i listából: éghajlatalakító tényezők ---------- */
+    { id: 'le-felL1', t: 'levego', tip: 'fel', q: 'Soroljon fel 5 éghajlatalakító tényezőt!', n: 5,
+      lista: [
+        { v: 'A Nap sugárzása és annak veszteségei', k: ['nap', 'sugárz'] },
+        { v: 'A földrajzi szélesség', k: ['szélesség'] },
+        { v: 'A földfelszín anyaga', k: ['felszín anyag', 'földfelszín', 'felszin anyag'] },
+        { v: 'Az óceánoktól mért távolság', k: ['óceánoktól', 'óceántól', 'tengertől', 'óceán távol', 'kontinentál'] },
+        { v: 'Az óceánok áramlataitól mért távolság', k: ['áramlat', 'áramlás'] },
+        { v: 'Tengerszint feletti magasság, felszínformák, hajlásszög, növényzet', k: ['magasság', 'tengerszint', 'domborzat', 'felszínform', 'hajlásszög', 'növényzet'] },
+        { v: 'Hegyláncok légtömegmozgás-eltérítő hatása', k: ['hegy', 'légtömeg'] },
+        { v: 'Az emberi tevékenység következményei', k: ['ember', 'antropogén'] }],
+      f: 'o. 15' },
+    { id: 'le-kkL1', t: 'levego', tip: 'kk', q: 'Melyik NEM éghajlatalakító tényező a dia szerint?',
+      o: ['A földrajzi szélesség', 'Az óceánoktól mért távolság', 'A tengerszint feletti magasság', 'A Hold fázisai', 'Hegyláncok légtömegmozgás-eltérítő hatása'], a: 3,
+      x: 'A dia 8 tényezője: Nap sugárzása, földrajzi szélesség, földfelszín anyaga, óceánoktól és óceáni áramlatoktól mért távolság, tengerszint feletti magasság / felszínformák, hegyláncok, emberi tevékenység.', f: 'o. 15' },
+    { id: 'le-ihL1', t: 'levego', tip: 'ih', q: 'A dia szerint az emberi tevékenység következményei is az éghajlatalakító tényezők közé tartoznak.', a: true,
+      x: 'Igaz, ez a lista 8. eleme.', f: 'o. 15' }
   ]
 });

@@ -502,6 +502,15 @@ KV.add({
       f: 'o. 8' },
     { id: 'vi-sor03', t: 'viz', tip: 'sor', q: 'Állítsa sorba a felszíni vizek minőségi osztályait a legjobbtól a legrosszabbig!',
       o: ['Kiváló', 'Jó', 'Tűrhető', 'Szennyezett', 'Erősen szennyezett'],
-      f: 'o. 67–68' }
+      f: 'o. 67–68' },
+    /* ---------- a 11.26-i listából: édesvízkészlet ---------- */
+    { id: 'vi-ihL1', t: 'viz', tip: 'ih', q: 'A Föld vízkészletének csak kb. 2,5–3%-a édesvíz.', a: true,
+      x: 'Igaz. A diák egyik helyen 97% / 3%, máshol 97,5% / 2,5% arányt adnak — a lényeg: nagyon kevés.', f: 'o. 10, 23, 33' },
+    { id: 'vi-ihL2', t: 'viz', tip: 'ih', q: 'Az édesvízkészlet legnagyobb része a folyókban és a tavakban van.', a: false,
+      x: 'Hamis: a dia ábrája szerint az édesvíz kb. 68,7%-a gleccserekben, 30,1%-a talajvízként van; a felszíni és légköri víz csak 0,4%.', f: 'o. 23' },
+    { id: 'vi-fogL1', t: 'viz', tip: 'fog', q: 'Miért válik stratégiai erőforrássá az édesvíz?',
+      v: 'Kevés van belőle (a Föld vizének csak ~2,5–3%-a), a gyors népességnövekedés és a környezetszennyezés miatt romlik a minősége, a vízfelhasználás iránti igény pedig gyorsan nő — mennyiségi és minőségi korlát is van.',
+      k: [['népesség'], ['szennyez', 'minőség'], ['igény', 'felhasználás', 'kevés', 'szűkös', 'fogy']],
+      f: 'o. 33' }
   ]
 });

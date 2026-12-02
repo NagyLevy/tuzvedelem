@@ -1010,3 +1010,20 @@ a.chip.on:hover { color: #fff; background: var(--tc, var(--accent)); filter: bri
 }
 .pz.res { visibility: hidden; animation: none; }
 @media (max-width: 560px) { .duel-hint .kbd { display: none; } }
+
+/* ---------- Mennyit kérdezzen? (⚡ mag / 📋 lista / 📚 minden) ---------- */
+.kmode { margin: 22px auto 0; max-width: 640px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.kmode .km-t { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.kmode .km-t b { color: var(--ink); }
+.km-seg button { font-weight: 650; }
+.km-seg button small { font-weight: 600; color: var(--ink-3); margin-left: 2px; font-variant-numeric: tabular-nums; }
+.km-seg button.on small { color: var(--tc); }
+.topic.off { opacity: 0.55; }
+.topic.off:hover { opacity: 0.8; }
+.tline .ksrc { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 650; color: var(--ink-3); }
+.tline.both .ksrc { color: var(--warn); }
+.kmore { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 2px 74px; }
+.kmore .chip { font-size: 12.5px; padding: 4px 10px; }
+.pir-warn { border-color: var(--warn); background: var(--warn-bg); margin: 14px 0; }
+.pir-warn p { margin: 6px 0 0; }
+@media (max-width: 560px) { .kmore { margin-left: 62px; } }

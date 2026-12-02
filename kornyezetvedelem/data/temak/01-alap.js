@@ -579,6 +579,40 @@ KV.add({
       f: 'o. 16' },
     { id: 'al-sor03', t: 'alap', tip: 'sor', q: 'Állítsa a dia (o. 46) fogalmi sorrendjébe a fogalmakat!',
       o: ['Környezet-igénybevétel', 'Környezethasználat', 'Környezetterhelés / környezetszennyezés', 'Környezetveszélyeztetés', 'Környezetkárosítás'],
-      x: 'A dia ábráján egy nyílsoron, balról jobbra.', f: 'o. 46' }
+      x: 'A dia ábráján egy nyílsoron, balról jobbra.', f: 'o. 46' },
+    /* ---------- a csütörtöki csoport 11.26-i listájából (a felvételen nincs benne) ---------- */
+    { id: 'al-fogL1', t: 'alap', tip: 'fog', q: 'Mi a környezet?',
+      v: 'Az élő szervezete(ke)t körülvevő fizikai, kémiai és biológiai körülmények összessége — a világ azon része, amelyben élünk és tevékenykedünk. (Másik dia: a térnek az élőlényt körülvevő, körülhatárolható része, amely az életfolyamataira közvetve vagy közvetlenül előnyös vagy hátrányos hatással van.)',
+      k: [['körülvev', 'körülöt', 'körülhatárol'], ['fizikai', 'kémiai', 'biológiai', 'körülmény', 'feltétel', 'hatás'], ['élő', 'élőlény', 'szervezet', 'ember']],
+      f: 'o. 8, 10' },
+    { id: 'al-ihL1', t: 'alap', tip: 'ih', q: 'A környezet topográfiai határa pontosan definiált és állandó.', a: false,
+      x: 'Hamis: a dia szerint a környezet határa nem pontosan definiált, és nem is állandó.', f: 'o. 8' },
+    { id: 'al-ihL2', t: 'alap', tip: 'ih', q: 'Az élővilág környezete a bioszféra.', a: true,
+      x: 'Igaz, a dia így mondja (élővilág környezete = bioszféra).', f: 'o. 8' },
+    { id: 'al-fogL2', t: 'alap', tip: 'fog', q: 'Mi a természetes környezet?',
+      v: 'A világnak az a része, amely adott; amelyre az embernek szüksége van, és amelyet igénybe vesz: a föld, a víz, a levegő, az élővilág és ezek összessége, a természeti táj.',
+      k: [['adott', 'eredeti', 'nem az ember'], ['föld', 'víz', 'levegő', 'élővilág', 'táj'], ['igénybe', 'szüksége', 'használ']],
+      f: 'o. 11' },
+    { id: 'al-parL1', t: 'alap', tip: 'par', q: 'Párosítsa a környezet típusát a meghatározásával!',
+      p: [['Természetes környezet', 'adott: a föld, a víz, a levegő, az élővilág, a természeti táj'],
+          ['Átalakított környezet', 'az ember megváltoztatta, de az eredeti elemek még felismerhetők'],
+          ['Épített (művi) környezet', 'a természetes elemek alárendeltek, fennmaradásukhoz állandó emberi beavatkozás kell']],
+      f: 'o. 11' },
+    { id: 'al-felL1', t: 'alap', tip: 'fel', q: 'Sorolja fel a környezetvédelem 4 feladatát!', n: 4,
+      lista: [
+        { v: 'Károkat megelőző védelem', k: ['megelőz'] },
+        { v: 'Az okozott károk megszüntetése', k: ['megszüntet', 'helyreáll', 'okozott', 'felszámol'] },
+        { v: 'A környezet fejlesztése, a környezetminőség javítása', k: ['fejleszt', 'javít', 'minőség'] },
+        { v: 'Ésszerű gazdálkodás a természeti erőforrásokkal', k: ['erőforrás', 'gazdálkod', 'ésszerű', 'takarékos'] }],
+      f: 'o. 15' },
+    { id: 'al-kkL1', t: 'alap', tip: 'kk', q: 'Melyik NEM a környezetvédelem feladata a dia szerint?',
+      o: ['Károkat megelőző védelem', 'Az okozott károk megszüntetése', 'A környezetminőség javítása', 'Ésszerű gazdálkodás a természeti erőforrásokkal', 'A gazdasági növekedés maximalizálása'], a: 4,
+      x: 'A dia 4 feladata: megelőzés, károk megszüntetése, környezetfejlesztés / minőségjavítás, ésszerű erőforrás-gazdálkodás.', f: 'o. 15' },
+    { id: 'al-felL2', t: 'alap', tip: 'fel', q: 'Sorolja fel a környezetvédelem 3 célját!', n: 3,
+      lista: [
+        { v: 'Az emberi tevékenységből fakadó káros következmények kiküszöbölése és megelőzése', k: ['kiküszöb', 'káros követk', 'emberi tevékenys'] },
+        { v: 'Megfelelő életkörülmények kialakítása és védelme', k: ['életkörülm', 'életfeltétel', 'életminőség'] },
+        { v: 'Az élővilág és az ember károsodás nélküli fennmaradása', k: ['fennmarad', 'károsodás nélk', 'túlél'] }],
+      f: 'o. 15' }
   ]
 });

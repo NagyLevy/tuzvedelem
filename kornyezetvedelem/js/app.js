@@ -7,10 +7,30 @@
   const TEMAK = KV.temak.slice().sort((a, b) => a.no - b.no);
   const T = Object.fromEntries(TEMAK.map((t) => [t.id, t]));
   const L = KV.leckek, ANIM = KV.anim;
-  const PARBAJ = KV.parbaj.filter((p) => T[p.t]);
-  const PB = Object.fromEntries(PARBAJ.map((p) => [p.id, p]));
-  const BANK = KV.feladat.filter((f) => T[f.t] && F.TY[f.tip]);
-  const BY_ID = Object.fromEntries(BANK.map((f) => [f.id, f]));
+  /* Mennyit kérdezzen (data/kajak.js — amiről a tanár kifejezetten mondta, hogy lesz: 🎙️ hangfelvétel + 📝 a csütörtöki
+     csoport 11.26-i listája). Fokozatok (localStorage kv.mind): '' = ⚡ mag (alapból, tételenként 1–2 feladat),
+     'lista' = 📋 a lista minden feladata, '1' = 📚 a teljes anyag. */
+  const KAJAK = KV.kajak || [];
+  let LV = '';
+  try { LV = localStorage.getItem('kv.mind') || ''; } catch (e) { /* nincs tárhely */ }
+  const LEVEL = !KAJAK.length || LV === '1' ? 'mind' : LV === 'lista' ? 'lista' : 'mag';
+  const STRICT = LEVEL !== 'mind';
+  const KOF = {}, MAG = new Set();
+  KAJAK.forEach((k, i) => { k.ids.forEach((id) => { if (!(id in KOF)) KOF[id] = i; }); (k.m || k.ids).forEach((id) => MAG.add(id)); });
+  const inList = (id) => id in KOF;
+  const active = (id) => (LEVEL === 'mind' ? true : LEVEL === 'lista' ? inList(id) : MAG.has(id));
+  const kIds = (k) => (LEVEL === 'mag' ? k.m || k.ids : k.ids);
+  const ALLPB = KV.parbaj.filter((p) => T[p.t]);
+  const PARBAJ = ALLPB.filter((p) => active(p.id));
+  const PB = Object.fromEntries(ALLPB.map((p) => [p.id, p]));
+  const ALL = KV.feladat.filter((f) => T[f.t] && F.TY[f.tip]);
+  const BANK = ALL.filter((f) => active(f.id));
+  const BY_ID = Object.fromEntries(ALL.map((f) => [f.id, f]));
+  /* szigorú módban a lista minden feladata „kiemelt”; ami csak a 11.26-i listán szerepelt (nincs időbélyege), az 📝 jelet kap */
+  if (STRICT) [...ALL, ...ALLPB].forEach((x) => { if (!x.zh && inList(x.id)) x.zh = '📝'; });
+  /* a ZH-szimuláció mindig a teljes listából húz (a magból nem jönne ki 60 pont), a mag háromszoros eséllyel */
+  const EXAM = STRICT ? ALL.filter((f) => inList(f.id)) : BANK;
+  const EXAM_PB = STRICT ? ALLPB.filter((p) => inList(p.id)) : PARBAJ;
   const task = (id) => BY_ID[id] || (PB[id] ? F.fromParbaj(PB[id], 5) : null);
   const app = document.getElementById('app');
   const $ = (s, r = document) => r.querySelector(s);
@@ -76,7 +96,7 @@
     bump(ok, 10);
     save();
   };
-  const dueIds = () => { const now = Date.now(); return Object.keys(S.srs).filter((id) => task(id) && S.srs[id].due <= now).sort((a, b) => S.srs[a].due - S.srs[b].due); };
+  const dueIds = () => { const now = Date.now(); return Object.keys(S.srs).filter((id) => task(id) && active(id) && S.srs[id].due <= now).sort((a, b) => S.srs[a].due - S.srs[b].due); };
   const dayStreak = () => {
     const d = new Date();
     if (!S.days[today()]) d.setDate(d.getDate() - 1);
@@ -85,6 +105,7 @@
     return n;
   };
   const topicTasks = (t) => BANK.filter((f) => f.t === t);
+  const wrongN = () => S.wrong.filter(active).length;
   const known = (f) => !!(S.seen[f.id] && S.seen[f.id].last);
   const mastery = (fs) => (fs.length ? Math.round((fs.filter(known).length / fs.length) * 100) : 0);
   const stats = () => {
@@ -129,53 +150,93 @@
   const wDots = (w) => `<span class="wdots" title="ZH-súly a tanár szerint">${[1, 2, 3].map((i) => `<i class="${i <= w ? 'on' : ''}"></i>`).join('')}</span>`;
   function topicCard(t, href) {
     const fs = topicTasks(t.id), m = mastery(fs), l = L[t.id], z = fs.filter((f) => f.zh).length;
-    return `<a class="topic reveal" href="${href || '#/lecke/' + t.id}" style="--tc:${t.c}">
+    return `<a class="topic reveal${STRICT && !fs.length ? ' off' : ''}" href="${href || '#/lecke/' + t.id}" style="--tc:${t.c}">
       ${FX.ring(m, `<span class="pct">${m}%</span>`)}
       <div class="meta"><div class="no">${t.no}. ${l ? `lecke · ~${l.perc} perc` : 'téma'} ${wDots(t.w)}</div><div class="ttl">${t.g} ${esc(t.title)}</div>
-      <div class="sub">${fs.length} feladat${z ? ` · <b class="zhc">🎯 ${z} tanár-kiemelt</b>` : ''}</div></div></a>`;
+      <div class="sub">${STRICT ? (fs.length ? `<b class="zhc">🎯 ${fs.length} feladat</b> abból, amit a tanár mondott` : '🚫 a tanár szerint ebből nem kérdez') : `${fs.length} feladat${z ? ` · <b class="zhc">🎯 ${z} tanár-kiemelt</b>` : ''}`}</div></div></a>`;
   }
+  /* szigorú módban a témák, amelyekből nem kérdez, a lista végére kerülnek */
+  const tOrder = () => (STRICT ? TEMAK.slice().sort((a, b) => !topicTasks(a.id).length - !topicTasks(b.id).length) : TEMAK);
   const typeCounts = (fs) => Object.keys(F.LBL).map((k) => [k, fs.filter((f) => f.tip === k).length]).filter(([, n]) => n);
-  const zhTag = (z) => (z ? `<span class="tag zh" title="A tanár a felvételen ${esc(z)}-nál említette">🎯 tanár · ${esc(z)}</span>` : '');
-  const metaTags = (f) => { const t = T[f.t] || {}; return `<span class="tag">${t.g || ''} ${esc(t.short || '')}</span><span class="tag grey">${F.ICO[f.tip]} ${F.LBL[f.tip]}${f.tip === 'fel' ? ` · ${f.n} db` : ''}</span>${zhTag(f.zh)}${f.f ? `<span class="tag grey src">${esc(f.f)}</span>` : ''}`; };
+  const zhTag = (z) => (z && z !== '📝' ? `<span class="tag zh" title="A tanár a felvételen ${esc(z)}-nál említette">🎯 tanár · ${esc(z)}</span>` : '');
+  /* honnan tudjuk, hogy lesz: 🎙️ felvétel (időbélyeg) és/vagy 📝 a ti 11.26-i listátok */
+  const srcTag = (k) => `${k.ts ? `<span class="tag zh" title="A tanár a hangfelvételen ${esc(k.ts)}-nál mondta">🎙️ ${esc(k.ts)}</span>` : ''}${k.l ? '<span class="tag zh" title="Szerepel a csütörtöki csoport 11.26-i ZH-listájában">📝 11.26-i lista</span>' : ''}`;
+  const kTag = (f) => (STRICT && KAJAK[KOF[f.id]] ? srcTag(KAJAK[KOF[f.id]]) : zhTag(f.zh));
+  const metaTags = (f) => { const t = T[f.t] || {}; return `<span class="tag">${t.g || ''} ${esc(t.short || '')}</span><span class="tag grey">${F.ICO[f.tip]} ${F.LBL[f.tip]}${f.tip === 'fel' ? ` · ${f.n} db` : ''}</span>${kTag(f)}${f.f ? `<span class="tag grey src">${esc(f.f)}</span>` : ''}`; };
+  /* módváltó: ⚡ mag → 📋 a teljes lista → 📚 minden */
+  const LVN = { mag: MAG.size, lista: Object.keys(KOF).length, mind: ALL.length + ALLPB.length };
+  const LVD = {
+    mag: `<b>⚡ Mag: ${LVN.mag} feladat.</b> A tanár ${KAJAK.length} dolgot mondott, hogy lesz (🎙️ felvétel, 📝 a ti 11.26-i listátok); mindegyikhez 1–2 feladat, ami a legtöbbet lefedi belőle. Ez a minimum holnapra.`,
+    lista: `<b>📋 A teljes lista: ${LVN.lista} feladat.</b> Ugyanaz a ${KAJAK.length} dolog, amit a tanár mondott, csak több kérdéssel és más formákban is.`,
+    mind: `<b>📚 Minden: ${LVN.mind} feladat.</b> A teljes anyag a diák alapján — benne sok olyan is, amit a tanár nem említett.`,
+  };
+  const modeSwitch = () => (KAJAK.length ? `<div class="kmode reveal"><p class="km-t">${LVD[LEVEL]}</p><div class="seg km-seg" role="group" aria-label="Mennyit kérdezzen">${[['mag', '', '⚡ Mag'], ['lista', 'lista', '📋 Lista'], ['mind', '1', '📚 Minden']].map(([k, v, l]) => `<button data-kmode="${v}" class="${LEVEL === k ? 'on' : ''}" aria-pressed="${LEVEL === k}">${l} <small>${LVN[k]}</small></button>`).join('')}</div></div>` : '');
+  const modeSwitchBtn = () => (STRICT ? '<button class="btn alt" data-kmode="1">📚 Teljes anyag</button>' : '');
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-kmode]');
+    if (!b || b.classList.contains('on')) return;
+    try { if (b.dataset.kmode) localStorage.setItem('kv.mind', b.dataset.kmode); else localStorage.removeItem('kv.mind'); } catch (err) { /* nincs tárhely */ }
+    location.reload();
+  });
   const hintFor = (f) => ({ ih: '<span class="kbd">I</span> igaz · <span class="kbd">H</span> hamis', kk: '<span class="kbd">1</span>–<span class="kbd">5</span> választás', fel: '<span class="kbd">Enter</span> → következő mező', fog: '<span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> ellenőrzés', par: 'Sor → párja', sor: 'Koppintsd sorban', abmn: 'Minden sorhoz egy válasz' }[f.tip] || '');
 
   /* ---------- Kezdőlap ---------- */
   function viewHome() {
     const st = stats(), z = zhInfo(), best = S.zh.length ? Math.max(...S.zh.map((x) => x.p)) : null;
-    const next = TEMAK.slice().sort((a, b) => b.w - a.w || a.no - b.no).find((t) => mastery(topicTasks(t.id)) < 60) || TEMAK[0];
+    const next = TEMAK.slice().sort((a, b) => b.w - a.w || a.no - b.no).find((t) => topicTasks(t.id).length && mastery(topicTasks(t.id)) < 60) || TEMAK[0];
     mount(`<div class="wrap">
       <section class="hero"><p class="eyebrow">Környezetvédelem · AJNB_KMTM002 · ${esc(z.txt)}</p>
         <h1 class="h-hero word-rise">Holnap <span class="grad-text">ZH.</span> Ma megtanulod.</h1>
-        <p class="lead reveal">Pontosan arra gyakorolsz, amit a tanár a felvételen mondott: <b>igaz–hamis, párosítás, felsorolás, kakukktojás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>. ${BANK.length} feladat, ebből <b>${ZHF.length} 🎯 tanár-kiemelt</b>.</p>
-        <div class="btn-row reveal"><a class="btn big-go" href="#/most">▶ Mit csináljak most?</a><a class="btn alt" href="#/tanar">🎯 Mit mondott a tanár?</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div></section>
+        <p class="lead reveal">${STRICT ? `Csak az jön, amiről a tanár <b>kifejezetten mondta, hogy lesz</b> — a hangfelvétel és a ti 11.26-i listátok alapján, abban a formában, ahogy kérdezi: <b>igaz–hamis, párosítás, felsorolás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>.` : `Pontosan arra gyakorolsz, amit a tanár a felvételen mondott: <b>igaz–hamis, párosítás, felsorolás, kakukktojás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>. ${BANK.length} feladat, ebből <b>${ZHF.length} 🎯 tanár-kiemelt</b>.`}</p>
+        <div class="btn-row reveal"><a class="btn big-go" href="#/most">▶ Mit csináljak most?</a><a class="btn alt" href="#/tanar">🎯 Mit mondott a tanár?</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
+        ${modeSwitch()}</section>
       <div class="stats">
         <div class="stat reveal"><div class="v" data-count="${st.known}">${st.known}</div><div class="l">feladat megy (${BANK.length}-ból)</div></div>
         <div class="stat reveal"><div class="v" data-count="${st.acc}%">${st.acc}%</div><div class="l">pontosság eddig</div></div>
-        <div class="stat reveal"><div class="v" data-count="${S.wrong.length}">${S.wrong.length}</div><div class="l">hibás feladat vár rád</div></div>
+        <div class="stat reveal"><div class="v" data-count="${wrongN()}">${wrongN()}</div><div class="l">hibás feladat vár rád</div></div>
         <div class="stat reveal"><div class="v">${best == null ? '–' : fmt1(best)}</div><div class="l">legjobb ZH-szimuláció (/60)</div></div>
       </div>
       <div class="zh-format reveal"><h3 class="h-card">📋 A ZH (a tanár szerint)</h3>
         <div class="zf-grid"><div><b>60 pont</b><span>max. 12 pluszpont jöhet hozzá</span></div><div><b>⚖️ Igaz–hamis</b><span>konferenciák, alapelvek, NKP, eszközök</span></div><div><b>🔗 Párosítás</b><span>légkörrétegek, szmogok, törvények, díjak · „A, B, mindkettő, egyik sem”</span></div><div><b>✍️ Felsorolás</b><span>„ha mind az ötöt eltaláljátok, 5 pont” · kakukktojás</span></div><div><b>💬 Fogalom</b><span>saját szavakkal, „az a lényeg, hogy értsétek”</span></div><div><b>🔺 Piramis</b><span>hulladék-hierarchia rajza = „kapásból 7 pont”</span></div></div>
         <div class="zf-cuts">${CUTS.map((c, i) => `<span style="--gc:${GC[i + 2]}"><b>${i + 2}</b> ${c}+ pont</span>`).join('')}</div></div>
       <div class="sec-head"><h2 class="h-sec reveal">Témakörök</h2><p class="lead reveal">A pöttyök a ZH-súlyt mutatják (mennyit beszélt róla a tanár), a gyűrű, hogy a feladatok hány százaléka megy.</p></div>
-      <div class="grid grid-2">${TEMAK.map((t) => topicCard(t)).join('')}</div>
+      <div class="grid grid-2">${tOrder().map((t) => topicCard(t)).join('')}</div>
       <div class="sec"><div class="sec-head"><h2 class="h-sec reveal">Gyors indítás</h2></div>${modeTiles()}</div>
       <div class="btn-row reveal" style="justify-content:center"><a class="btn tc" href="#/lecke/${next.id}">Folytasd: ${next.g} ${esc(next.short)} →</a></div>
     </div>`);
   }
 
   /* ---------- Mit mondott a tanár? ---------- */
-  const NEM = ['további egyezmények, „szép ügyletek” (csak a kiemeltek)', 'kémiai anyagok részletei', 'talajtisztítási eljárások', 'a fenntarthatóság mellékfogalmai („csak érdekesség”)', 'az SDG-célok pontos nevei', 'a hulladékgazdálkodási alapelvek kifejtése (csak felsorolás)'];
+  const NEM = ['évszámok — az egyetlen kivétel: 1972, Stockholm (a ti 11.26-i listátok szerint)', 'további egyezmények, „szép ügyletek” (csak a kiemeltek)', 'kémiai anyagok részletei', 'talajtisztítási eljárások', 'a fenntarthatóság mellékfogalmai („csak érdekesség”)', 'az SDG-célok pontos nevei (csak az, hogy 17 van)', 'a hulladékgazdálkodási alapelvek kifejtése (csak felsorolás)', 'a biodiverzitásról és a közlekedésről külön kérdést nem mondott (a közúti zaj a Zaj témában van)'];
+  /* az osztálycsoportban keringő válaszsor 5 szintes (EU-s) piramist rajzol — a tanár diáján 7 szint van */
+  const PIR_WARN = '<div class="card reveal pir-warn"><h3 class="h-card">⚠️ Vigyázz a csoportban kapott válaszsorral!</h3><p>Az osztálycsoportba feltett válaszsorban <b>5 szintes</b> hulladék-piramis van (az EU-s hulladékhierarchia). A tanár diáján (11. előadás, o. 67) <b>7 szint</b> van, és azt kéri: „kapásból 7 pont”. A ZH-n a <b>7 szintest</b> rajzold!</p><p class="muted">A válaszsor hulladékos része a készítője szerint is „általános tudásból” van. A többi része nagyjából egyezik a diákkal.</p></div>';
+  const kSrc = (k) => (k.ts && k.l ? '🎙️ + 📝 mindkét forrásban' : k.ts ? '🎙️ hangfelvétel' : '📝 a ti 11.26-i listátok');
   function viewTeacher() {
-    const near = (t, ts) => { const s = tsSec(ts); return BANK.filter((f) => f.t === t && f.zh && Math.abs(tsSec(f.zh) - s) <= 45); };
+    /* a tanár sorrendje, egymás utáni azonos témák egy csoportban (a téma a tétel feladatainak többsége szerint) */
+    const grp = [];
+    KAJAK.forEach((k, i) => {
+      const c = {};
+      k.ids.forEach((id) => { const f = task(id); if (f) c[f.t] = (c[f.t] || 0) + 1; });
+      const t = T[Object.keys(c).sort((x, y) => c[y] - c[x])[0]] || TEMAK[0], g = grp[grp.length - 1];
+      if (g && g.t === t) g.xs.push(i); else grp.push({ t, xs: [i] });
+    });
+    const cnt = (ids) => ids.map(task).filter(Boolean).length;
+    const total = KAJAK.reduce((a, k) => a + cnt(kIds(k)), 0);
+    const row = (i) => {
+      const k = KAJAK[i], n = cnt(kIds(k)), more = LEVEL === 'mag' ? cnt(k.ids) - n : 0;
+      const extra = (more > 0 ? `<a class="chip" href="#/feladat?k=${i}&x=1">+${more} még ebből</a>` : '') + (k.href ? `<a class="chip" href="${k.href}">🔺 Piramis-gyakorló</a>` : '');
+      return `<a class="tline reveal${k.ts && k.l ? ' both' : ''}" href="#/feladat?k=${i}"><span class="ts">${k.ts ? esc(k.ts) : '📝'}</span><span class="tx">${esc(k.s)}<span class="ksrc">${kSrc(k)}</span></span><span class="tn">${n} feladat ▶</span></a>${extra ? `<div class="kmore">${extra}</div>` : ''}`;
+    };
     mount(`<div class="wrap tanar">
-      <section class="hero"><p class="eyebrow">ZH-iránytű · a tanár hangfelvétele alapján (52 perc)</p>
+      <section class="hero"><p class="eyebrow">ZH-iránytű · 🎙️ hangfelvétel (52 perc) + 📝 a ti 11.26-i listátok</p>
         <h1 class="h-hero word-rise">Ezt mondta, <span class="grad-text">ezt kérdezi.</span></h1>
-        <p class="lead reveal">A tanár diasoronként végigment, mi jöhet. Az időbélyeg a felvételre mutat. Koppints egy sorra: azok a feladatok jönnek, amelyek pont erről szólnak.</p>
-        <div class="btn-row reveal"><a class="btn big-go" href="#/grind?zh=1">🎯 Csak a kiemeltek — grind</a><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a></div></section>
-      <div class="card reveal nem"><h3 class="h-card">🚫 Amit a tanár szerint NEM kérdez</h3><ul>${NEM.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      ${TEMAK.filter((t) => (t.tanar || []).length).map((t) => `<section class="sec t-sec" style="--tc:${t.c}"><div class="sec-head"><h2 class="h-sec reveal">${t.g} ${esc(t.title)} ${wDots(t.w)}</h2></div>
-        <div class="tlist">${t.tanar.map((x) => { const n = near(t.id, x.ts).length; return `<a class="tline reveal" href="${n ? `#/feladat?t=${t.id}&ts=${encodeURIComponent(x.ts)}` : `#/lecke/${t.id}`}"><span class="ts">${esc(x.ts)}</span><span class="tx">${esc(x.s)}</span><span class="tn">${n ? `${n} feladat ▶` : 'lecke →'}</span></a>`; }).join('')}</div></section>`).join('')}
+        <p class="lead reveal"><b>${KAJAK.length} dolog</b>, amiről a tanár kifejezetten mondta, hogy lesz, az ő sorrendjében. 🎙️ = a hangfelvételen mondta (időbélyeggel), 📝 = rajta van a csütörtöki csoport 11.26-i listáján. Ami mindkettőben szerepel, az a legbiztosabb. Koppints egy sorra: pont arról jön feladat.</p>
+        <div class="btn-row reveal"><a class="btn big-go" href="#/feladat?k=all">▶ Végig sorban (${total})</a><a class="btn alt" href="#/zh">⏱️ ZH-szimuláció</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
+        ${modeSwitch()}</section>
+      <div class="card reveal nem"><h3 class="h-card">🚫 Amit NEM kérdez</h3><ul>${NEM.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      ${PIR_WARN}
+      ${grp.map(({ t, xs }) => `<section class="sec t-sec" style="--tc:${t.c}"><div class="sec-head"><h2 class="h-sec reveal">${t.g} ${esc(t.title)}</h2></div>
+        <div class="tlist">${xs.map(row).join('')}</div></section>`).join('')}
     </div>`);
   }
 
@@ -186,7 +247,7 @@
         <h1 class="h-hero word-rise">Nem voltál órán? <span class="grad-text">Semmi baj.</span></h1>
         <p class="lead reveal">Minden lecke: egy mondatos lényeg → 🎯 mit mondott róla a tanár → animált ábrák → fogalomkártyák → számok → csapdák → mini-kvíz. A sorrend a ZH-súly szerint is mehet: a hulladék, a szabályozás, a bevezetés és a globális problémák a legfontosabbak.</p>
         <div class="btn-row reveal"><a class="btn tc focus-btn" href="#/sztori/${(TEMAK.find((t) => t.id === 'hulladek') || TEMAK[0]).id}">▶ Fókusz mód <small>egyszerre egy dolog, animálva, közben kérdésekkel</small></a></div></section>
-      <div class="grid grid-2">${TEMAK.map((t) => topicCard(t)).join('')}</div></div>`);
+      <div class="grid grid-2">${tOrder().map((t) => topicCard(t)).join('')}</div></div>`);
   }
 
   function viewLesson(id) {
@@ -215,7 +276,7 @@
         <div class="numbers">${l.szamok.map((n) => `<div class="num reveal"><div class="v">${esc(n.v)}</div><div class="l">${n.l}</div></div>`).join('')}</div></section>` : ''}
       ${(l.csapdak || []).length ? `<section class="sec" id="csapdak"><div class="sec-head"><h2 class="h-sec reveal">⚠️ Csapdák</h2><p class="lead reveal">Itt szoktak elcsúszni a válaszok.</p></div>
         <div class="grid">${l.csapdak.map((c) => `<div class="trap reveal"><i>!</i><div>${c}</div></div>`).join('')}</div></section>` : ''}
-      <section class="sec" id="feladatok"><div class="sec-head"><h2 class="h-sec reveal">✏️ Feladatok ebből a témából</h2><p class="lead reveal">${fs.length} feladat, ebből ${fs.filter((f) => f.zh).length} 🎯 tanár-kiemelt. Válassz formát:</p></div>
+      <section class="sec" id="feladatok"><div class="sec-head"><h2 class="h-sec reveal">✏️ Feladatok ebből a témából</h2><p class="lead reveal">${STRICT ? (fs.length ? `${fs.length} feladat abból, amit a tanár mondott, hogy lesz. Válassz formát:` : 'A tanár ebből a témából nem mondott ZH-kérdést, ezért itt most nincs feladat. A leckét elég átolvasni.') : `${fs.length} feladat, ebből ${fs.filter((f) => f.zh).length} 🎯 tanár-kiemelt. Válassz formát:`}</p></div>
         <div class="tchips reveal"><a class="chip on" style="--tc:${t.c}" href="#/feladat?t=${id}&zh=1">🎯 Csak a kiemeltek</a><a class="chip" href="#/feladat?t=${id}">Mind (${fs.length})</a>${tc.map(([k, n]) => `<a class="chip" href="#/feladat?t=${id}&tip=${k}">${F.ICO[k]} ${F.LBL[k]} (${n})</a>`).join('')}${PARBAJ.some((p) => p.t === id) ? `<a class="chip" href="#/parbaj?t=${id}">⚔️ Párbaj (${PARBAJ.filter((p) => p.t === id).length})</a>` : ''}${id === 'hulladek' ? '<a class="chip" href="#/piramis">🔺 Piramis (7 pont)</a>' : ''}</div></section>
       <section class="sec" id="minikviz"><div class="sec-head"><h2 class="h-sec reveal">Mini-kvíz</h2><p class="lead reveal">3 feladat a leckéből.</p></div><div id="inlineQuiz"></div></section>
       <div class="lesson-nav">${prev ? `<a class="btn alt" href="#/lecke/${prev.id}">← ${esc(prev.short)}</a>` : '<span></span>'}
@@ -226,9 +287,10 @@
     }));
     const stops = $$('.anim', v).map((el, i) => animPlayer(el, anims[i]));
     cleanup = () => stops.forEach((f) => f());
-    const mini = (l.mini || []).map(task).filter(Boolean);
+    const mini = (l.mini || []).filter(active).map(task).filter(Boolean);
     const pool = mini.length >= 3 ? mini.slice(0, 3) : mini.concat(shuffle(fs.filter((f) => !mini.includes(f))).slice(0, 3 - mini.length));
-    runSet($('#inlineQuiz', v), pool, { inline: true, title: 'Mini-kvíz' });
+    if (pool.length) runSet($('#inlineQuiz', v), pool, { inline: true, title: 'Mini-kvíz' });
+    else { $('#minikviz', v).remove(); const kb = $('[data-go="minikviz"]', v); if (kb) kb.remove(); }
   }
 
   /* ---------- Animált ábra: piramis | lanc | nyil ---------- */
@@ -510,7 +572,7 @@
         ${FX.ring(pct, `<span class="pct">${pct}%</span>`, true)}
         <div class="grade">${sum} / ${max} pont</div>
         <p class="lead">${pct >= 80 ? 'Ez nagyon megy. 🔥' : pct >= 50 ? 'Jó úton vagy — a hibákat nézd át alább.' : 'Nézd át a leckét vagy a puskát, aztán jöhet újra.'}</p>
-        <div class="btn-row"><a class="btn" href="#/most">▶ Mit csináljak most?</a><button class="btn alt" id="again">Újra</button><a class="btn alt" href="#/feladat?mode=hibak">Hibáim (${S.wrong.length})</a></div>
+        <div class="btn-row"><a class="btn" href="#/most">▶ Mit csináljak most?</a><button class="btn alt" id="again">Újra</button><a class="btn alt" href="#/feladat?mode=hibak">Hibáim (${wrongN()})</a></div>
         ${wrongs.length ? `<div class="wrong-list"><h3 class="h-card">Ezeket nézd át</h3>${wrongs.map(({ f, r }) => `<div class="card"><div class="q">${esc(f.q)} <span class="muted">· ${r.pts}/${r.max}</span></div><div class="a">${F.answer(f)}</div></div>`).join('')}</div>` : ''}</div>`;
       FX.rings(root);
       $('#again', root).addEventListener('click', route);
@@ -550,25 +612,41 @@
     let pool, title = 'Feladatsor', back = '#/gyakorlas';
     const t0 = p.t && T[p.t] ? T[p.t] : null;
     if (p.mode === 'hibak') {
-      pool = shuffle(S.wrong.map(task).filter(Boolean));
+      pool = shuffle(S.wrong.filter(active).map(task).filter(Boolean));
       title = 'Hibáim';
       if (!pool.length) return empty('🎉', 'Nincs hibás feladatod!', 'Vagy még nem gyakoroltál, vagy mindent kijavítottál.', '<a class="btn" href="#/grind?zh=1">🎯 Grind</a>');
     } else if (p.mode === 'most') {
       pool = dueIds().slice(0, 12).map(task);
       const add = (xs) => { for (const f of xs) { if (pool.length >= 10) break; if (f && !pool.includes(f)) pool.push(f); } };
-      add(shuffle(S.wrong.map(task)));
+      add(shuffle(S.wrong.filter(active).map(task)));
       add(weave(ZHF.filter((f) => !S.seen[f.id])));
       add(weave(BANK.filter((f) => !S.seen[f.id])));
       title = 'Ismétlés';
+    } else if (p.k === 'all') {
+      /* végig a listán, a tanár sorrendjében */
+      pool = KAJAK.flatMap((k) => (p.x ? k.ids : kIds(k))).map(task).filter(Boolean);
+      title = p.x ? '📋 A teljes lista sorban' : '🎯 Amit mondott — sorban';
+      back = '#/tanar';
+      p.n = p.n || pool.length;
+    } else if (p.k != null && KAJAK[+p.k]) {
+      const k = KAJAK[+p.k];
+      pool = (p.x ? k.ids : kIds(k)).map(task).filter(Boolean);
+      title = `${k.ts ? '🎙️ ' + k.ts : '📝'} · ${k.s.length > 48 ? k.s.slice(0, 46).replace(/\s+\S*$/, '') + '…' : k.s}`;
+      back = '#/tanar';
+      p.n = p.n || pool.length;
     } else {
       pool = BANK.filter((f) => (!t0 || f.t === t0.id) && (!p.tip || f.tip === p.tip) && (!p.zh || f.zh));
-      if (p.ts) { const s = tsSec(p.ts); pool = pool.filter((f) => f.zh && Math.abs(tsSec(f.zh) - s) <= 45); title = `🎯 A tanár ${p.ts}-nál`; back = '#/tanar'; }
+      /* teljes módban, ha a témában nincs kiemelt feladat, jöjjön mind */
+      if (!pool.length && p.zh && !STRICT) pool = BANK.filter((f) => (!t0 || f.t === t0.id) && (!p.tip || f.tip === p.tip));
+      if (p.ts) { const s = tsSec(p.ts); pool = pool.filter((f) => f.zh && tsSec(f.zh) >= 0 && Math.abs(tsSec(f.zh) - s) <= 45); title = `🎯 A tanár ${p.ts}-nál`; back = '#/tanar'; }
       if (p.tip === 'abmn') pool = PARBAJ.filter((x) => !t0 || x.t === t0.id).map((x) => F.fromParbaj(x, 5));
       pool = t0 ? shuffle(pool).sort((a, b) => !!b.zh - !!a.zh || known(a) - known(b)) : weave(pool);
       title = p.ts ? title : [t0 ? t0.short : '', p.tip ? F.LBL[p.tip] : '', p.zh ? '🎯 kiemeltek' : ''].filter(Boolean).join(' · ') || 'Vegyes';
       if (t0) { setTone(t0.c); back = '#/lecke/' + t0.id; }
     }
     pool = pool.slice(0, +p.n || 15);
+    if (!pool.length && !STRICT) return empty('🤷', 'Itt nincs feladat', 'Ehhez a szűréshez nem tartozik feladat.', '<a class="btn" href="#/gyakorlas">Gyakorlás</a>');
+    if (!pool.length) return empty('🚫', 'Ebből nem kérdez', 'A tanár sem a felvételen, sem a ti 11.26-i listátokon nem mondott ebből ZH-kérdést, ezért itt nincs feladat. A „📚 Teljes anyag” módban mégis gyakorolhatod.', `<div class="btn-row" style="justify-content:center"><a class="btn" href="#/tanar">🎯 Mit mondott a tanár?</a>${modeSwitchBtn()}</div>`);
     const v = mount('<div class="quiz" id="quizRoot"></div>');
     runSet($('#quizRoot', v), pool, { title, back });
   }
@@ -690,7 +768,7 @@
   function pickW(fs, k, used) {
     const out = [], cand = fs.filter((f) => !used.has(f.id));
     for (let n = 0; n < k && cand.length; n++) {
-      const ws = cand.map((f) => W(f.t) * (f.zh ? 3 : 1) + 0.05), tot = ws.reduce((a, b) => a + b, 0);
+      const ws = cand.map((f) => W(f.t) * ((STRICT ? MAG.has(f.id) : f.zh) ? 3 : 1) + 0.05), tot = ws.reduce((a, b) => a + b, 0);
       let r = Math.random() * tot, i = 0;
       while (r > ws[i] && i < cand.length - 1) { r -= ws[i]; i++; }
       const f = cand.splice(i, 1)[0];
@@ -701,12 +779,12 @@
   }
   const PIR_TASK = { id: 'pir-sor', t: 'hulladek', tip: 'sor', q: 'Rajzolja le a hulladék-piramist! Állítsa sorba a szinteket fentről (legkívánatosabb) lefelé (legkevésbé kívánatos)!', o: PIR.map((x) => x[0]), f: 'o. 67', zh: '45:43', pont: 7 };
   function buildExam() {
-    const used = new Set(), by = (tip) => BANK.filter((f) => f.tip === tip);
+    const used = new Set(), by = (tip) => EXAM.filter((f) => f.tip === tip);
     const items = [];
     if (T.hulladek) items.push(PIR_TASK);
     pickW(by('fel').filter((f) => f.n >= 3), 4, used).forEach((f) => items.push(f));
     pickW(by('par'), 2, used).forEach((f) => items.push(f));
-    const pbs = shuffle(PARBAJ).sort((a, b) => !!b.zh - !!a.zh);
+    const pbs = shuffle(EXAM_PB).sort((a, b) => (STRICT ? MAG.has(b.id) - MAG.has(a.id) : !!b.zh - !!a.zh));
     if (pbs.length) items.push({ ...F.fromParbaj(pbs[0], 4), q: `Melyikre igaz? A: ${pbs[0].a[0]} · B: ${pbs[0].b[0]} · mindkettő · egyik sem` });
     pickW(by('fog'), 3, used).forEach((f) => items.push(f));
     pickW(by('kk'), 2, used).forEach((f) => items.push(f));
@@ -806,6 +884,7 @@
         <p class="lead reveal">7 szint = 7 pont (11. előadás, o. 67). Fent a legkívánatosabb (megelőzés), lent a legkevésbé (lerakás). Nézd meg, építsd fel, aztán rajzold le papírra.</p>
         <div class="seg reveal" id="pirSeg"><button data-m="nezd" class="on">👀 Nézd meg</button><button data-m="epit">🧱 Építsd fel</button><button data-m="hiany">❓ Mi hiányzik?</button><button data-m="papir">✏️ Papíron</button></div></section>
       <div class="pir-stage card" id="pirStage"></div>
+      ${PIR_WARN}
       <div class="card reveal pir-tip"><h3 class="h-card">💡 Hogy jegyezd meg</h3>
         <p>Fentről lefelé egyre „rosszabb” a hulladék sorsa: <b>ne legyen</b> (megelőzés) → <b>legyen kevesebb</b> (csökkentés) → <b>használd újra</b> (újrahasznosítás) → <b>dolgozd fel az anyagát</b> (anyag-újrafeldolgozás) → <b>égesd, de nyerj energiát</b> → <b>égesd energia nélkül</b> → <b>rakd le</b> (lerakás).</p>
         <p>Az oldalán a dián a szakaszok: a csúcs a <b>tervezési és gyártási</b> szakasz, a 2. szint a <b>gyártási, elosztási és használati</b> szakasz, a 3–7. szint a <b>használat utáni stádium</b>.</p>
@@ -1060,7 +1139,7 @@
     TEMAK.filter((t) => !tid || t.id === tid).forEach((t) => {
       const l = L[t.id];
       BANK.filter((f) => f.t === t.id && (f.tip === 'fog' || f.tip === 'fel') && (!zh || f.zh)).forEach((f) => cards.push({ t: t.id, front: esc(f.q), back: f.tip === 'fog' ? `<p>${esc(f.v)}</p>` : F.answer(f), x: '', zh: f.zh }));
-      if (l && !zh) {
+      if (l && !zh && !STRICT) {
         l.kartyak.forEach((k) => cards.push({ t: t.id, front: k.cim, back: k.html, x: k.hasonlat || '', zh: k.zh }));
         (l.szamok || []).forEach((n) => cards.push({ t: t.id, front: n.l.replace(/<[^>]+>/g, '') + ' — mi a szám / évszám?', back: `<div class="big" style="font-size:44px;font-weight:800;color:${t.c}">${esc(n.v)}</div>`, x: '' }));
       }
@@ -1115,6 +1194,7 @@
   function viewNumbers() {
     mount(`<div class="wrap"><section class="hero"><p class="eyebrow">Számok és évszámok</p><h1 class="h-hero word-rise">Évek, törvények, <span class="grad-text">számok.</span></h1>
       <div class="btn-row reveal"><a class="btn" href="#/kartya">Kikérdezés kártyákkal</a><a class="btn alt" href="#/osszefoglalo">📄 Összefoglaló</a></div></section>
+      ${KAJAK.length ? '<div class="card reveal pir-warn"><h3 class="h-card">📝 A ti 11.26-i listátok szerint</h3><p>Évszámot <b>nem kérdez</b>, egyetlen kivétel: <b>1972, Stockholm</b> (ENSZ-konferencia az emberi környezetről). Ez az oldal csak háttér, hogy el tudd helyezni a dolgokat.</p></div>' : ''}
       ${timelineHTML()}
       ${TEMAK.filter((t) => L[t.id] && (L[t.id].szamok || []).length).map((t) => `<div class="numgroup" style="--tc:${t.c}"><h3 class="reveal">${t.g} ${esc(t.title)}</h3>
         <div class="numbers">${L[t.id].szamok.map((n) => `<div class="num reveal"><div class="v">${esc(n.v)}</div><div class="l">${n.l}</div></div>`).join('')}</div></div>`).join('')}</div>`);
@@ -1197,20 +1277,21 @@
       ${tile('#/feladat?tip=par', '🔗', '#64d2ff', 'Párosítás', 'Légkörrétegek, szmogok, törvények ↔ céljuk, díjak, fogalmak ↔ definíciók.', `${cnt('par')} feladat`)}
       ${tile('#/villam?zh=1', '⚡', '#30d158', 'Igaz vagy hamis?', 'Villámgyors lapozás: jobbra igaz, balra hamis.', `${cnt('ih')} állítás`)}
       ${tile('#/feladat?tip=kk', '🥚', '#ffd60a', 'Kakukktojás', '4 jó + 1 oda nem illő — a tanár felsorolás-variánsa.', `${cnt('kk')} feladat`)}
-      ${tile('#/feladat?mode=hibak', '🎯', '#ff375f', 'Hibáim', 'Csak amit elrontottál. Ha hibátlan, kikerül.', `${S.wrong.length} vár rád`)}
-      ${tile('#/kartya?zh=1', '🃏', '#30d158', 'Villámkártyák', 'Fogalmak, felsorolások, számok megfordítható kártyákon.', 'Szóköz = fordítás')}
-      ${tile('#/szamok', '🔢', '#bf5af2', 'Számok + idővonal', 'Konferenciák, egyezmények, törvények, évszámok időrendben.', 'Évek')}
-      ${tile('#/tanar', '🎙️', '#ff9f0a', 'Mit mondott a tanár?', 'A hangfelvétel minden ZH-utalása időbélyeggel, mindegyikhez a hozzá tartozó feladatok.', `${TEMAK.reduce((a, t) => a + (t.tanar || []).length, 0)} utalás`)}
+      ${tile('#/feladat?mode=hibak', '🎯', '#ff375f', 'Hibáim', 'Csak amit elrontottál. Ha hibátlan, kikerül.', `${wrongN()} vár rád`)}
+      ${tile('#/kartya?zh=1', '🃏', '#30d158', 'Villámkártyák', STRICT ? 'A fogalmak és felsorolások megfordítható kártyákon.' : 'Fogalmak, felsorolások, számok megfordítható kártyákon.', 'Szóköz = fordítás')}
+      ${tile('#/szamok', '🔢', '#bf5af2', 'Számok + idővonal', STRICT ? 'Csak háttér: évszámot nem kérdez, egyedül 1972-t (Stockholm).' : 'Konferenciák, egyezmények, törvények, évszámok időrendben.', 'Évek')}
+      ${tile('#/tanar', '🎙️', '#ff9f0a', 'Mit mondott a tanár?', 'Amiről kifejezetten mondta, hogy lesz: a hangfelvétel és a ti 11.26-i listátok, sorban, mindegyikhez a feladatai.', KAJAK.length ? `${KAJAK.length} dolog` : `${TEMAK.reduce((a, t) => a + (t.tanar || []).length, 0)} utalás`)}
       ${tile('#/osszefoglalo', '📄', '#64d2ff', 'Összefoglaló', 'Lényeg, kiemelt felsorolások és fogalmak, számok, csapdák — a ZH előtti átnézéshez. Nyomtatható.', 'ZH előtt')}
     </div>`;
   }
   function viewPractice() {
     mount(`<div class="wrap">
       <section class="hero"><p class="eyebrow">Gyakorlás · ${BANK.length} feladat · ${PARBAJ.length} párbaj</p><h1 class="h-hero word-rise">Válassz <span class="grad-text">módot.</span></h1>
-        <p class="lead reveal">Billentyűk: <span class="kbd">I</span>/<span class="kbd">H</span> igaz–hamis · <span class="kbd">1</span>–<span class="kbd">5</span> választás · <span class="kbd">Enter</span> ellenőrzés / tovább.</p></section>
+        <p class="lead reveal">Billentyűk: <span class="kbd">I</span>/<span class="kbd">H</span> igaz–hamis · <span class="kbd">1</span>–<span class="kbd">5</span> választás · <span class="kbd">Enter</span> ellenőrzés / tovább.</p>
+        ${modeSwitch()}</section>
       ${modeTiles()}
       <section class="sec"><div class="sec-head"><h2 class="h-sec reveal">Témakörönként</h2><p class="lead reveal">Koppints: a téma tanár-kiemelt feladatai jönnek. A leckében típus szerint is választhatsz.</p></div>
-        <div class="grid grid-2">${TEMAK.map((t) => topicCard(t, `#/feladat?t=${t.id}&zh=1`)).join('')}</div></section></div>`);
+        <div class="grid grid-2">${tOrder().map((t) => topicCard(t, `#/feladat?t=${t.id}&zh=1`)).join('')}</div></section></div>`);
   }
 
   /* ---------- Téma (sötét / világos) ---------- */

@@ -96,5 +96,19 @@ for (const t of KV.temak) {
   const zh = KV.feladat.filter(f => f.t === t.id && f.zh).length;
   console.log('  ' + t.id.padEnd(9) + ' ' + TIPS.map(k => k + ':' + (cnt[k] || 0)).join(' ') + ' | parbaj:' + KV.parbaj.filter(p => p.t === t.id).length + ' anim:' + an.length + ' kártya:' + (l.kartyak || []).length + ' | zh-jelölt:' + zh);
 }
+// A szigorú lista (data/kajak.js): minden id létezzen, ne legyen benne kétszer
+const kp = path.join(root, 'data', 'kajak.js');
+if (fs.existsSync(kp)) {
+  try { vm.runInContext('var KV = window.KV;\n' + fs.readFileSync(kp, 'utf8'), ctx, { filename: 'kajak.js' }); } catch (e) { E('kajak.js: ' + e.message); }
+  const seenK = new Set(); let nk = 0, nm = 0;
+  (KV.kajak || []).forEach((k, i) => {
+    if (!str(k.s) || (k.ts !== undefined && !zhOk(k.ts)) || (!k.ts && !k.l)) E('kajak[' + i + ']: s / ts / l hibás');
+    if (html(k.s)) W('kajak[' + i + ']: HTML');
+    if (!(k.m || []).length) W('kajak[' + i + ']: nincs mag (m)');
+    (k.m || []).forEach(id => { if (!(k.ids || []).includes(id)) E('kajak[' + i + ']: m-ben olyan id, ami nincs az ids-ben: ' + id); nm++; });
+    (k.ids || []).forEach(id => { if (!ids.has(id)) E('kajak[' + i + ']: nem létező id: ' + id); if (seenK.has(id)) W('kajak: kétszer szerepel: ' + id); seenK.add(id); nk++; });
+  });
+  console.log('  kajak     ' + (KV.kajak || []).length + ' tétel, ' + nk + ' elem (' + KV.feladat.filter(f => seenK.has(f.id)).length + ' feladat + ' + KV.parbaj.filter(p => seenK.has(p.id)).length + ' párbaj), ebből mag: ' + nm);
+}
 console.log('\nÖsszesen: ' + KV.temak.length + ' téma, ' + KV.feladat.length + ' feladat, ' + KV.parbaj.length + ' párbaj — ' + err + ' hiba, ' + warn + ' figyelmeztetés');
 process.exit(err ? 1 : 0);

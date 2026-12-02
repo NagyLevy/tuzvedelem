@@ -540,6 +540,25 @@ KV.add({
       x: 'A dia okaiból összerakott folyamat (o. 36).', f: 'o. 36', zh: '15:46' },
     { id: 'ta-sor03', t: 'talaj', tip: 'sor', q: 'Állítsa sorba a szervetlen szilárd talajkomponenseket szemcseméret szerint, a legnagyobbtól!',
       o: ['Homok', 'Márga', 'Agyag'],
-      x: 'Homok 0,2–2 mm → márga 0,002–0,2 mm → agyag 0,002 mm alatt. (A dia a középső kategóriát „márgának” nevezi.)', f: 'o. 13', zh: '15:28' }
+      x: 'Homok 0,2–2 mm → márga 0,002–0,2 mm → agyag 0,002 mm alatt. (A dia a középső kategóriát „márgának” nevezi.)', f: 'o. 13', zh: '15:28' },
+    /* ---------- a 11.26-i listából: albedó, permakultúra ---------- */
+    { id: 'ta-fogL1', t: 'talaj', tip: 'fog', q: 'Mi az albedó?',
+      v: 'Latin eredetű szó („fehérség”): egy felületre érkező (elektromágneses) sugárzás visszaverődési képességének mérőszáma, vagyis a visszavert fény aránya. 100%: mindent visszaver; 0%: mindent elnyel (abszolút fekete test). Pl. friss hó 80–90%, erdő 5–10%.',
+      k: [['visszaver', 'visszavert'], ['sugárz', 'fény'], ['arány', 'mérőszám', 'százalék', '%']],
+      f: 'o. 18–19' },
+    { id: 'ta-ihL1', t: 'talaj', tip: 'ih', q: 'A friss hó albedója nagyobb, mint az erdőé.', a: true,
+      x: 'Igaz: friss hó 80–90%, erdő 5–10% (a Föld átlaga 39%).', f: 'o. 19' },
+    { id: 'ta-ihL2', t: 'talaj', tip: 'ih', q: 'A 0%-os albedójú test minden fényt visszaver.', a: false,
+      x: 'Fordítva: a 0%-os mindent elnyel (abszolút fekete test), a 100%-os mindent visszaver.', f: 'o. 18' },
+    { id: 'ta-fogL2', t: 'talaj', tip: 'fog', q: 'Mi a permakultúra?',
+      v: 'Mezőgazdasági rendszerek olyan tervezése és kialakítása, amely a természetben zajló ökológiai folyamatokat utánozza; vegyszermentes. A részek közti szinergiával minimalizálja a hulladékot, az energia- és a munkaerő-szükségletet (pl. esővízgyűjtés).',
+      k: [['tervez', 'kialakít', 'rendszer'], ['természet', 'ökológiai', 'utánoz'], ['vegyszer']],
+      f: 'o. 92' },
+    { id: 'ta-felL1', t: 'talaj', tip: 'fel', q: 'Sorolja fel a permakultúra 3 alapelvét!', n: 3,
+      lista: [
+        { v: 'A földi bioszféra védelme', k: ['bioszféra', 'föld', 'természet'] },
+        { v: 'Az emberek védelme', k: ['ember'] },
+        { v: 'A javak igazságos elosztása', k: ['igazságos', 'elosztás', 'javak'] }],
+      f: 'o. 92' }
   ]
 });

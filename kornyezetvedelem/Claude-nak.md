@@ -6,6 +6,8 @@ Statikus oldal, build nélkül: `index.html` dupla kattintással (file://) is fu
 - Környezetvédelem, AJNB_KMTM002, Dr. Schmeller Dalma (SZE). A felhasználó a **csütörtöki csoport**: ZH **2026-12-03 17:20** (`ZH_AT` az app.js-ben).
 - 60 pont, ponthatárok: 31 (2), 39 (3), 47 (4), 54 (5) — `CUTS`. Max. 12 pluszpont.
 - Forrás-prioritás: **1. a tanár hangfelvétele** (mi lesz a ZH-ban) → `D:\Kornyvedelem\_munka\ZH-iranytu.md`; **2. a diasorok** (számozott PDF-ek + `06_A biodiverzitás védelme.pptx`) → jegyzetek: `_munka\jegyzet\*.md`, nyers szöveg: `_munka\szoveg_utf8\*.txt`; 3. a 4 számozatlan könyv-PDF csak kiegészítés.
+- **Második forrás (a felvétellel egyenrangú):** a csütörtöki csoport saját 11.26-i órai ZH-listája (`D:\Környezetvédelem-2026.11.26.txt`, osztálycsoportból). Szabály belőle: évszámot nem kérdez, csak 1972-t (Stockholm).
+- Osztálycsoportos válaszsor (`D:\Kornyezetvedelem_ZH_valaszok.docx`): nagyjából egyezik a diákkal, DE a hulladék-piramisa 5 szintes (EU) — a tanár diáján (o. 67) 7 szint van. A hulladékos része „általános tudásból” készült. Nem forrás, csak összevetésre.
 - A ZH feladattípusai (a tanár szerint): igaz–hamis, párosítás (köztük „A / B / mindkettő / egyik sem”, pl. betétdíj vs. termékdíj), felsorolás (5 elem = 5 pont; 4 jó + 1 kakukktojás), fogalom saját szavakkal, **hulladék-piramis rajza = 7 pont**.
 
 ## Fájlok
@@ -17,14 +19,19 @@ data/temak/NN-id.js   10 téma, egy fájl = egy KV.add(...) — séma: ADAT-SEMA
 js/fx.js              animációs segédek (reveal, words, ring, toast, confetti) — a Jog-oldalból
 js/feladat.js         window.KVF feladatmotor: ih, kk, fel, fog, par, sor, abmn — mount(el, f, o) → ctl
 js/app.js             router + minden nézet
-tools/check.js        adat-ellenőrző: `node tools/check.js` (0 hiba kell)
+data/kajak.js         KV.kajak: „csak amit kajak mondott” — 69 tétel {ts?, l?:1, s, m, ids, href?}; ts = felvétel, l = 11.26-i lista,
+                      ids = a tétel összes feladata (296), m = a MAG (tételenként 1–2, összesen 85)
+tools/check.js        adat-ellenőrző: `node tools/check.js` (0 hiba kell; a kajak.js id-it és m ⊆ ids-t is nézi)
 ADAT-SEMA.md          a tartalom-fájlok sémája (a tartalom-ügynököknek írva)
 ```
 Témák és id-előtagok: alap `al`, glob `gl`, levego `le`, viz `vi`, talaj `ta`, zaj `za`, biodiv `bi`, szab `sz`, kozl `ko`, hulladek `hu`. `w` = ZH-súly 0–3 (a tanár mennyit beszélt róla), `zh: 'pp:mm'` = a felvétel időbélyege, ahol a tanár ezt említette (🎯).
 
+## Mennyit kérdez? (app.js eleje: LEVEL)
+localStorage `kv.mind`: nincs = **⚡ mag** (alapból, `m`-ek, 85), `'lista'` = **📋 a teljes lista** (`ids`, 296), `'1'` = **📚 minden** (886). A `BANK`/`PARBAJ` már a szűrt halmaz, így minden nézet automatikusan követi; `BY_ID`/`PB` a teljes, hogy a `task(id)` mindig működjön. Szigorú módban a lista időbélyeg nélküli feladatai `zh: '📝'`-t kapnak (mind „kiemelt”). A ZH-szimuláció szigorú módban is a teljes listából húz (`EXAM`), a mag háromszoros eséllyel — a magból nem jönne ki 60 pont. Kapcsoló: `modeSwitch()` (kezdőlap, gyakorlás, tanár), `[data-kmode]` kattintás → localStorage + reload.
+
 ## Nézetek (hash-router, app.js)
 - `#/` kezdőlap (ZH-formátum, ponthatárok, témák súllyal), `#/most` edző (következő legjobb lépés: utolsó 2 órában összefoglaló → piramis, ha még nem 7/7 → esedékes ismétlés → nagy súlyú, még nem látott lecke fókusz módban → leggyengébb téma váltakozó formában → ZH-sim).
-- `#/tanar` a felvétel minden ZH-utalása időbélyeggel; soronként a ±45 mp-en belüli 🎯 feladatok (`#/feladat?t=..&ts=..`).
+- `#/tanar` a `KV.kajak` tételei a tanár sorrendjében (🎙️ / 📝 / mindkettő), soronként `#/feladat?k=<i>` (a módnak megfelelő feladatok), `&x=1` = a tétel összes feladata, `#/feladat?k=all` = végig sorban. NEM-lista + figyelmeztetés a válaszsor 5 szintes piramisáról (`PIR_WARN`, a piramis-oldalon is). A régi `#/feladat?t=..&ts=..` (±45 mp) is működik.
 - `#/leckek`, `#/lecke/:id` (lényeg, 🎯 tanár-blokk, animált ábrák, kártyák, számok, csapdák, feladat-chipek típusonként, mini-kvíz), `#/sztori/:id` fókusz mód, `#/puska/:id` minden megoldás típusonként (nyomtatható).
 - `#/gyakorlas` menü; `#/feladat?t=&tip=&zh=1&n=&mode=hibak|most` feladatsor azonnali visszajelzéssel; `#/grind?zh=1&t=` darálás (2× egymás után jó = megy), 60-pontos becsléssel.
 - `#/zh` ZH-szimuláció: piramis (7) + 4 felsorolás + 2 párosítás + 1 „melyikre igaz” + 3 fogalom (2-2 p) + 2 kakukktojás + igaz–hamis 60 pontig. Témák `w` szerint, a 🎯 háromszoros eséllyel. Javítás a végén: fogalomnál önértékelés, felsorolásnál „Ez is jó volt”. Az eredmény `S.zh`-ba mentődik.
