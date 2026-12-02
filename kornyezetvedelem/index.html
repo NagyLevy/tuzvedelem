@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Környezetvédelem ZH</title>
+  <meta name="description" content="Környezetvédelem ZH-gyakorló (AJNB_KMTM002): a tanár hangfelvétele alapján súlyozott feladatok — igaz–hamis, párosítás, felsorolás, kakukktojás, fogalom, hulladék-piramis — leckék, párbajok és ZH-szimuláció." />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231fa971'/%3E%3Cstop offset='1' stop-color='%230a84ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M17 47C17 27 29 16 49 15c0 20-11 32-31 32zM17 47l17-17' stroke='white' stroke-width='3.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/kv.css?v=4" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#/" aria-label="Kezdőlap">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M17 47C17 27 29 16 49 15c0 20-11 32-31 32zM17 47l17-17"/></svg>
+      </span>
+      <span>Környezetvédelem</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#/" data-nav="home">Áttekintés</a>
+      <a href="#/most" data-nav="most" class="nav-go">▶ Most</a>
+      <a href="#/leckek" data-nav="leckek">Leckék</a>
+      <a href="#/gyakorlas" data-nav="gyakorlas">Gyakorlás</a>
+      <a href="#/tanar" data-nav="tanar">🎯 Tanár</a>
+    </nav>
+    <span class="zh-pill" id="zhPill" hidden></span>
+    <button class="icon-btn" id="themeBtn" aria-label="Világos / sötét mód" title="Világos / sötét mód">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Fő menü">
+    <a href="#/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Áttekintés</span></a>
+    <a href="#/most" data-nav="most"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z"/></svg><span>Most</span></a>
+    <a href="#/leckek" data-nav="leckek"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/></svg><span>Leckék</span></a>
+    <a href="#/gyakorlas" data-nav="gyakorlas"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span>Gyakorlás</span></a>
+    <a href="#/tanar" data-nav="tanar"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11v2"/></svg><span>Tanár</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>Környezetvédelem (AJNB_KMTM002) · ZH-gyakorló · Forrás: az előadások diasorai (elsődleges), a tanár ZH előtti órájának hangfelvétele (mi jön a ZH-ban), kiegészítésként az ajánlott irodalom.</p>
+    <p class="muted">A haladásod csak ebben a böngészőben tárolódik. A 🎯 jel a tanár által a felvételen kiemelt anyagot jelöli (időbélyeggel).</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Classic scripts: dupla kattintással (file://) is működik, szerver nélkül. -->
+  <script src="data/kv.js?v=4"></script>
+  <script src="data/temak/01-alap.js?v=4"></script>
+  <script src="data/temak/02-glob.js?v=4"></script>
+  <script src="data/temak/03-levego.js?v=4"></script>
+  <script src="data/temak/04-viz.js?v=4"></script>
+  <script src="data/temak/05-talaj.js?v=4"></script>
+  <script src="data/temak/06-zaj.js?v=4"></script>
+  <script src="data/temak/07-biodiv.js?v=4"></script>
+  <script src="data/temak/08-szab.js?v=4"></script>
+  <script src="data/temak/09-kozl.js?v=4"></script>
+  <script src="data/temak/10-hulladek.js?v=4"></script>
+  <script src="js/fx.js?v=4"></script>
+  <script src="js/feladat.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>

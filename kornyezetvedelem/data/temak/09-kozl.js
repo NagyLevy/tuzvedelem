@@ -1,0 +1,297 @@
+/* 9. A közlekedés környezeti hatásai — forrás: 11_közlekedés_környezeti_hatásai_1119.pdf (115 o.), jegyzet: _munka/jegyzet/11_közlekedés_környezeti_hatásai_1119.md; tanár: felvétel 19:01–19:14 (zaj → Zaj téma) */
+KV.add({
+  tema: { id: 'kozl', no: 9, title: 'A közlekedés környezeti hatásai', short: 'Közlekedés', g: '🚗', c: '#ff6b6b',
+    lead: 'A közlekedési módok (vízi, légi, űr, csővezeték, vasút, közút) előnyei, hátrányai és környezeti hatásai, a légszennyező anyagok, valamint a fenntartható városi közlekedés és logisztika eszközei.',
+    w: 1,
+    tanar: [
+      { ts: '19:01', s: 'Hosszú listáknál „bőven lehet válogatni”, ha csak ötöt kér (a felvétel itt hiányos; a zajos–közlekedési részhez tartozik).' },
+      { ts: '19:14', s: 'A közúti közlekedés zajcsökkentési módszereit felsorolásként kérheti — ezt a Zaj témában gyakorold.' },
+      { s: 'A közlekedés többi részéről a felvételen nem esett szó — a listák és az alapfogalmak elegendők.' }
+    ] },
+
+  lecke: { id: 'kozl', perc: 9,
+    egyMondat: 'A közlekedés a globális CO₂ <b>~21%-át</b> adja, ennek <b>háromnegyede a közút</b>; minden módnak megvannak a maga <b>előnyei, hátrányai és szennyezései</b>, a megoldás pedig a <b>tömeg- és aktív közlekedés</b>, a <b>városi korlátozások</b> és a <b>fenntartható logisztika</b> (eco-driving, last-mile, karbonlábnyom).',
+    kartyak: [
+      { k: 'keret', cim: 'Miért fontos? Célok és számok',
+        html: '<ul><li><b>Európai Zöld Megállapodás:</b> 2050-re <b>klímasemleges EU</b>; a közlekedés ÜHG-kibocsátása 2050-re <b>1990-hez képest −90%</b>.</li><li><b>2035-től</b> minden új személygépkocsi, városi autóbusz és kisteherautó <b>kibocsátásmentes</b> legyen.</li><li>Globálisan a CO₂ <b>~21%-a</b> a közlekedésé (2018); ennek <b>háromnegyede a közút</b>.</li><li>Az EU-ban a közlekedés az ÜHG-kibocsátás <b>~negyede</b>, ezen belül a közút 71%.</li><li>2070-ig (IEA): az utaskilométerek <b>megduplázódnak</b>, a légi kereslet <b>megháromszorozódik</b>.</li></ul>' },
+      { k: 'fogalom', cim: 'Közlekedés: fogalom és csoportosítás',
+        html: '<ul><li><b>Közlekedés:</b> több elemből álló komplex rendszer; személyek és dolgok (anyagi javak, áruk) <b>tömeges, szervezett és rendszeres helyváltoztatása</b> humán erőforrás és technikai eszközök igénybevételével. <b>Célja:</b> a földrajzi távolságok leküzdése.</li><li><b>Résztvevői</b> (= közlekedési rendszer): utasok, anyagi javak és áruk, közlekedési eszközök, közlekedési hálózatok, kiszolgáló létesítmények.</li><li><b>Ágazatai:</b> szárazföldi (közúti, vasúti), vízi, légi, űrhajózási, csővezetékes.</li><li><b>Pálya kötöttsége:</b> kényszerpálya (vasút, csővezeték) / kötött vagy síkbeli (vízi, közúti) / térbeli (légi).</li><li><b>Viszonylat:</b> interkontinentális (földrészek között), transzkontinentális (földrészt átszelő), nemzetközi (tranzit vagy két ország közötti), belföldi (helyközi vagy helyi).</li></ul>',
+        hasonlat: 'Kényszerpálya = mint a golyó a csőben: csak arra mehet, amerre a sín vagy a cső vezeti. Síkbeli = a felszínen szabadon kanyarodhat. Térbeli = a magasságot is választhatja.' },
+      { k: 'vízi', cim: 'Vízi közlekedés',
+        html: '<ul><li><b>Előny:</b> nagy mennyiségnél a <b>leggazdaságosabb</b>, nagy tömegű és méretű rakomány, kevésbé szennyező.</li><li><b>Hátrány:</b> viszonylag lassú, háztól-házig nem lehet, időjárásfüggő, az áruk nagy igénybevételnek vannak kitéve.</li><li>A közlekedési szektor CO₂-jének <b>~10,6%-a</b> (2018), 2050-re 17%-ra nőhet; fő gond a <b>vízszennyezés</b> és az <b>olajkatasztrófák</b>.</li><li>Olajszennyezés felszámolása: mikroorganizmusok, olajgátak, olajfölöző, szorbensek és diszperziós anyagok, <b>égetés (mérgező gázok!)</b>, kézi parttisztítás.</li><li><b>FuelEU Maritime</b> (Fit for 55): megújuló üzemanyagok; 2050-re akár <b>−80%</b> CO₂-intenzitás.</li></ul>' },
+      { k: 'légi', cim: 'Légi közlekedés',
+        html: '<ul><li><b>Előny:</b> közepes és nagy távolságon rövid eljutási idő, <b>kb. 800 km felett</b> előnyös, kicsi az áruk igénybevétele.</li><li><b>Hátrány:</b> magas önköltség, <b>jelentősen szennyező</b>, nem minden árura alkalmas, háztól-házig nem lehet.</li><li>A globális CO₂ <b>~2,5%-a</b>, a közlekedési szektor <b>11,6%-a</b>.</li><li>Pazarló: az utasszám <b>~1–2%-a</b>, de az üzemanyag <b>10–15%-a</b> a repülésé.</li><li>9000 m felett a kibocsátott vízgőz megfagy → <b>Cirrus felhőzet</b>, üvegházként hat; a NOx bontja az ózont; a repülőtér a talajvizet is szennyezheti, és magához vonzza a forgalmat.</li></ul>' },
+      { k: 'űr, cső', cim: 'Űrhajózás és csővezeték',
+        html: '<ul><li><b>Űrhajózás:</b> a CO₂-részesedéséről <b>még nincs pontos adat</b>. Levegőben korom, CO₂, NOx, Al₂O₃, ózon — főleg a <b>felső légkört</b> és az ózonréteget érinti; az űrben <b>űrszemét</b>.</li><li><b>Csővezeték:</b> a közlekedési szektorhoz csak a <b>földgáz, kőolaj és egyéb szénhidrogének</b> szállítása tartozik.</li><li>Előnye: nagy mennyiségű olaj és gáz gazdaságos szállítása, nem kell jármű, folyamatos, <b>időjárásfüggetlen</b>, megbízható, alacsony szennyezés.</li><li>Hátránya: <b>magas beruházási költség</b>, kevés féle áru, viszonylag hosszú eljutási idő.</li><li>Kára: erdőirtás, élőhelyek pusztulása; sérüléskor olaj- vagy gázszivárgás.</li></ul>' },
+      { k: 'vasút', cim: 'Vasúti közlekedés',
+        html: '<ul><li>Hagyományos (max. 200 km/h) és nagysebességű (200–250 km/h felett). Normál nyomtáv: 1435 mm.</li><li><b>Előny:</b> személy- és áruszállításra is jó, <b>olcsóbb a közútnál</b>, környezetkímélőbb, bizonyos távon versenyképes a légivel, nagyjából időjárásfüggetlen.</li><li><b>Hátrány:</b> lassú áruszállítás, <b>ritka hálózat</b>, háztól-házig ritkán, drága kiépítés, nagy igénybevétel az árukon.</li><li>A közlekedési CO₂ <b>~1%-a</b> — a legkisebb szelet. Lég- és zajszennyezés főleg a <b>dízelvontatásból</b>.</li><li>A <b>villamos vasút</b> CO₂-je az áram <b>energiatermelésénél</b> keletkezik. Élővilág: általában kevés a vadátkelő.</li></ul>' },
+      { k: 'közút', cim: 'Közúti közlekedés',
+        html: '<ul><li><b>Előny:</b> sűrű úthálózat (<b>háztól-házig</b>), rövid eljuttatási idő, sok árufajta.</li><li><b>Hátrány:</b> időjárás- és forgalomfüggő, magas önköltség, szennyező (zaj, levegő), <b>balesetveszélyes</b>, útvonal-korlátozások.</li><li>A globális CO₂ <b>~15%-a</b>, a közlekedési szektor <b>~75%-a</b>.</li><li><b>Légszennyezés:</b> szálló por (PM10, PM2,5), NOx, korom; nehézfémek (Cd, Cr, Cu, Hg, Ni, Pb, Pt, Zn); kipufogógáz: CO, CO₂, szénhidrogének, NOx, ólomvegyületek, SO₂; fotokémiai termékek: peroxidok, ózon → légzőszervi, szív- és érrendszeri betegségek.</li><li><b>Talaj- és fényszennyezés:</b> hulladék, por (pH-változás), nehézfémek a növényeken, éjszakai fény. (A zajcsökkentés: Zaj téma.)</li></ul>' },
+      { k: 'benzin–dízel', cim: 'Benzin vs. dízel, szálló por',
+        html: '<ul><li><b>Dízel:</b> fajlagos CO₂-kibocsátása általában <b>kedvezőbb</b>, de <b>NOx-a magasabb</b>, a szálló por főleg a <b>régebbi dízeleknél</b> magas; CO és szénhidrogén általában alacsonyabb.</li><li><b>Benzin:</b> CO₂, <b>CO és szénhidrogén</b> általában magasabb, NOx alacsonyabb; közvetlen befecskendezésnél jelentős lehet a részecske.</li><li>SOₓ: mindkettőnél az üzemanyag <b>kéntartalmától</b> függ.</li><li>1 liter benzin → 2,31 kg CO₂; 1 liter gázolaj → 2,68 kg CO₂.</li><li><b>Részecskeszűrő (DPF):</b> dízelnél és benzinesnél is alkalmazzák.</li><li>A közúti por nagy része <b>nem a kipufogóból</b> jön: fékbetét, gumiabroncs, útfelület kopása (EEA 2023: a PM10 77%-a, a PM2,5 60%-a).</li></ul>',
+        hasonlat: 'Dízel = kevesebb CO₂, de több NOx és por; benzin = több CO és szénhidrogén. Egyik sem „tiszta”, csak másban rosszabb.' },
+      { k: 'város', cim: 'Fenntartható városi közlekedés',
+        html: '<ul><li><b>OECD-definíció:</b> nem veszélyezteti a lakosság egészségét és az ökoszisztémákat; a megújuló erőforrásokat lassabban használja, mint ahogy újratermelődnek, a nem megújulókat lassabban, mint ahogy helyettesítő megújulókat elő lehet állítani.</li><li>A városok felelnek az ÜHG-kibocsátás <b>70–72%-áért</b>.</li><li>Beavatkozások: modális megoszlás módosítása, forgalomcsillapítás, sebességkorlátozás, <b>dugódíj</b>, <b>autómentes belváros</b>; kompakt, gyalogos- és kerékpárbarát város.</li><li><b>Tömegközlekedés:</b> fajlagos energiafelhasználása jóval kedvezőbb; leginkább támogatott a <b>kötöttpályás</b>. <b>Aktív közlekedés</b>: a 0–5 km-es autós utak 60–70%-a kiváltható.</li><li><b>Elősegítő</b> intézkedés: hálózatfejlesztés, jobb szolgáltatás, rövidebb utazási idő. <b>Visszatartó:</b> az egyéni közlekedés szabályozása, korlátozások.</li><li>Várostervezés: alacsony kibocsátású zóna, parkolódíj, P+R, intermodális csomópont, szuperblokk (Barcelona), autómegosztás, cargo bike, <b>zöld vágány</b>.</li></ul>',
+        hasonlat: 'Elősegítő = „répa” (vonzóbb tömegközlekedés), visszatartó = „bot” (az autózás korlátozása). A kettő együtt működik.' },
+      { k: 'logisztika', cim: 'Fenntartható logisztika',
+        html: '<ul><li><b>Fogalma:</b> a termékek, alapanyagok és információk áramlását <b>gazdaságilag hatékonyan</b> biztosítja, miközben <b>minimalizálja a környezeti terhelést</b> és figyelembe veszi a <b>társadalmi szempontokat</b>. A hagyományos logisztika csak a költségre, gyorsaságra, megbízhatóságra figyel.</li><li><b>3 pillér:</b> környezeti, társadalmi, gazdasági.</li><li><b>Eco-driving:</b> egyenletes sebesség, hirtelen gyorsítás és fékezés kerülése, motorfék, jó sebességfokozat, nincs fölösleges alapjárat, jó guminyomás, kevesebb fölösleges teher.</li><li><b>Last-mile:</b> az áru útja a végső elosztási ponttól a fogyasztóig → elektromos furgon, cargo bike, csomagautomata, UCC, csúcsidőn kívüli kiszállítás, zéró emissziós zóna.</li><li><b>Fordított logisztika:</b> vissza a fogyasztótól a gyártóhoz, forgalmazóhoz vagy újrahasznosítóhoz.</li><li><b>Karbonlábnyom</b> (CO₂e): Scope 1 közvetlen (saját teherautók), Scope 2 vásárolt energia (a raktár árama), Scope 3 egyéb közvetett (alvállalkozók, csomagolóanyag). <b>ESG</b> = környezet, társadalom, vállalatirányítás.</li></ul>' }
+    ],
+    szamok: [
+      { v: '2050', l: 'klímasemleges EU; a közlekedés ÜHG-kibocsátása <b>−90%</b> (1990-hez képest)' },
+      { v: '2035', l: 'ettől kezdve minden új személyautó, városi busz, kisteherautó kibocsátásmentes' },
+      { v: '~21%', l: 'a közlekedés részesedése a globális CO₂-kibocsátásból (2018)' },
+      { v: '~75%', l: 'a <b>közút</b> részesedése a közlekedési szektor CO₂-jéből' },
+      { v: '11,6% / 10,6%', l: 'légi / vízi részesedés a közlekedési szektorban' },
+      { v: '~1%', l: 'a vasút részesedése — a legkisebb' },
+      { v: '1–2% / 10–15%', l: 'a repülés aránya az utasszámban / az üzemanyag-felhasználásban' },
+      { v: '800 km', l: 'kb. e távolság fölött előnyös a légi közlekedés' },
+      { v: '60–70%', l: 'a rövid (0–5 km) autós utak ennyi része lenne kiváltható aktív közlekedéssel' }
+    ],
+    csapdak: [
+      '<b>Kényszerpálya:</b> vasút és csővezeték. A vízi és a közúti <b>síkbeli</b>, a légi <b>térbeli</b>. A vízi NEM kényszerpályás.',
+      'A közlekedési szektor CO₂-jében: <b>közút ~75% > légi 11,6% > vízi 10,6% > vasút ~1%</b>. Az EU ÜHG-bontása (közút 71%, légi 14,4%, hajó 13,5%, vasút 0,5%) egy másik forrás — ne keverd a kettőt.',
+      '<b>Dízel:</b> kevesebb CO₂ (fajlagosan), de <b>több NOx</b> és (régi autóknál) több por. <b>Benzin:</b> több CO és szénhidrogén.',
+      'A <b>villamos vasút</b> sem kibocsátásmentes: a CO₂ az áram előállításánál keletkezik.',
+      'A közúti szálló por nagy része <b>nem kipufogó eredetű</b> (fék, gumi, útfelület kopása).',
+      'A <b>fordított logisztika</b> iránya: a fogyasztótól VISSZA a gyártóhoz — nem a gyártótól a fogyasztóhoz.',
+      'Dia-elírás: az SDG-listán „15.: Partnerségek” áll — az ENSZ számozásában a 15. cél a szárazföldi élet, a partnerség a 17. (SDG-neveket a tanár nem kérdez).',
+      'Dia-elírás: a karbonlábnyom-dián „ÚHG-kibocsátás” áll — helyesen ÜHG (üvegházhatású gáz). A vasút-történet dián „Tokadió” = Tokaido Sinkanszen.'
+    ],
+    mini: [ 'ko-ih03', 'ko-fel01', 'ko-kk02' ]
+  },
+
+  anim: [
+    { cim: 'Repülés 9000 m felett: miből lesz melegedés?', tipus: 'lanc',
+      intro: 'A repülés nemcsak CO₂-t bocsát ki: a vízgőz a magas légkörben külön melegítő hatású.',
+      lepesek: [
+        { t: 'Kerozin elégetése', s: '1 kg kerozin → 1,25 kg víz', c: 'Az égés során nemcsak CO₂, hanem <b>sok vízgőz</b> is keletkezik.' },
+        { t: 'Vízgőz a magas légkörben', s: '9000 m felett', c: 'Ebben a magasságban a repülőgépek évente <b>~100–150 millió tonna</b> vizet bocsátanak ki, ami <b>megfagy</b>.' },
+        { t: 'Cirrus felhőzet', s: 'jégréteg', c: 'A jégkristályokból <b>Cirrus felhőzet</b> alakul ki, és a jégréteg <b>üvegházként</b> viselkedik.' },
+        { t: 'Melegedés', s: '+1% Cirrus → +0,2 °C', c: 'A Cirrus felhőzet 1%-os növekedése a dia szerint <b>0,2 °C-kal</b> növeli a Föld átlaghőmérsékletét.' },
+        { t: 'Ózonbontás', s: 'NOx', c: 'Emellett évente kb. 1 millió tonna <b>nitrogén-oxid</b> kerül a légkörbe, ami kémiai reakciókkal <b>bontja az ózont</b>.' }
+      ] },
+    { cim: 'Ki mennyi CO₂-t ad a közlekedésen belül?', tipus: 'piramis',
+      intro: 'A közlekedési szektor CO₂-kibocsátásának megoszlása (globális, 2018). Fent a legkisebb, lent a legnagyobb szelet. Az űrhajózásra még nincs pontos adat.',
+      lepesek: [
+        { t: 'Vasúti', s: '~1%', c: 'A közlekedési CO₂-nek csak <b>kb. 1%-a</b>. Szennyezése főleg a <b>dízelvontatásból</b> és (villamos vasútnál) az <b>áramtermelésből</b> ered.' },
+        { t: 'Vízi', s: '~10,6%', c: 'A szektor <b>10,6%-a</b>, és 2050-re <b>17%-ra</b> nőhet. Fő gond a vízszennyezés, az olajkatasztrófák.' },
+        { t: 'Légi', s: '11,6%', c: 'A szektor <b>11,6%-a</b> (a globális CO₂ 2,5%-a). Az utasok 1–2%-át viszi, de az üzemanyag 10–15%-át égeti el.' },
+        { t: 'Közúti', s: '~75%', c: 'A szektor <b>háromnegyede</b> (a globális CO₂ kb. 15%-a). Ezért itt van a legtöbb teendő: tömeg- és aktív közlekedés, városi korlátozások.' }
+      ] }
+  ],
+
+  parbaj: [
+    { id: 'ko-pb01', t: 'kozl', a: ['Vasúti közlekedés', 'olcsóbb, környezetkímélőbb, de ritka hálózat'], b: ['Közúti közlekedés', 'sűrű hálózat, háztól-házig, de drága és szennyező'],
+      s: [
+        ['Sűrű hálózata miatt háztól-házig szállítást tesz lehetővé.', 'b', 'A közút fő előnye a sűrű úthálózat.'],
+        ['Nagyjából független az időjárástól.', 'a', 'A vasút előnye; a közút függ az időjárástól és a forgalomtól.'],
+        ['Hálózatának sűrűsége kicsi.', 'a', 'Ez a vasút hátránya.'],
+        ['Balesetveszélyes közlekedési ág.', 'b', 'A dia a közút hátrányai között sorolja fel.'],
+        ['Önköltsége kisebb, mint a közúti közlekedésé.', 'a', 'A vasút előnye.'],
+        ['Kényszerpályán mozog.', 'a', 'A vasút kényszerpályás, a közút kötött vagy síkbeli pályán mozog.'],
+        ['Bizonyos távolságon versenyképes a légi közlekedéssel.', 'a', 'A vasút előnyei között szerepel.'],
+        ['Környezeti hatásai között a dia lég- és zajszennyezést említ.', 'm', 'Vasút: lég- és zajszennyezés (dízelvontatás); közút: légszennyező anyagok, zajszennyezés.'],
+        ['Kb. 800 km-es távolság fölött előnyös.', 'n', 'Ez a légi közlekedés előnye.'],
+        ['Csak földgázt, kőolajat és egyéb szénhidrogéneket szállít.', 'n', 'Ez a csővezetékes szállítás (közlekedési szempontból).']
+      ] },
+    { id: 'ko-pb02', t: 'kozl', a: ['Vízi közlekedés', 'nagy tömegnél a leggazdaságosabb, de lassú'], b: ['Légi közlekedés', 'gyors, de drága és jelentősen szennyező'],
+      s: [
+        ['Nagy mennyiségű áru szállításánál a leggazdaságosabb.', 'a', 'A vízi közlekedés fő előnye.'],
+        ['Kb. 800 km-es távolság fölött előnyös.', 'b', 'A légi közlekedés előnye.'],
+        ['Viszonylag lassú.', 'a', 'A vízi közlekedés hátránya.'],
+        ['Magas az önköltsége.', 'b', 'A légi közlekedés hátránya.'],
+        ['Az árukat érő igénybevételek kicsik.', 'b', 'Légi előny; vízin az áruk nagy igénybevételnek vannak kitéve.'],
+        ['A dia szerint kevésbé környezetszennyező.', 'a', 'Ez a vízi előnye; a légi „jelentősen környezetszennyező”.'],
+        ['Háztól-házig nem lehet vele szállítani.', 'm', 'Mindkettő hátrányai között szerepel.'],
+        ['Kényszerpályán mozog.', 'n', 'Kényszerpályás a vasút és a csővezeték; a vízi síkbeli, a légi térbeli.']
+      ] },
+    { id: 'ko-pb03', t: 'kozl', a: ['Dízelmotor', 'kevesebb CO₂, több NOx és por'], b: ['Benzinmotor', 'több CO₂, CO és szénhidrogén'],
+      s: [
+        ['Fajlagos CO₂-kibocsátása általában kedvezőbb.', 'a', 'A dia táblázata szerint a dízelé.'],
+        ['NOx-kibocsátása jellemzően magasabb.', 'a', 'Dízel: magasabb NOx, benzin: alacsonyabb.'],
+        ['CO- és szénhidrogén-kibocsátása általában magasabb.', 'b', 'A benzinmotoré.'],
+        ['Szállópor-kibocsátása különösen a régebbi típusoknál magas.', 'a', 'A régi dízeleknél magas a PM.'],
+        ['Közvetlen befecskendezéses változatánál jelentős lehet a részecskekibocsátás.', 'b', 'A benzinmotornál írja ezt a dia.'],
+        ['Kén-oxid-kibocsátása az üzemanyag kéntartalmától függ.', 'm', 'Mindkettőnél így szerepel.'],
+        ['Részecskeszűrőt (DPF) alkalmazhatnak hozzá.', 'm', 'A dia szerint benzinmotoroknál is alkalmaznak részecskeszűrőt.'],
+        ['Kibocsátásmentes, így 2035 után is forgalomba helyezhető új autóként.', 'n', '2035-től az új autóknak kibocsátásmentesnek kell lenniük — egyik belső égésű motor sem az.']
+      ] },
+    { id: 'ko-pb04', t: 'kozl', a: ['Scope 1', 'közvetlen kibocsátás'], b: ['Scope 2', 'a vásárolt energia közvetett kibocsátása'],
+      s: [
+        ['A saját dízel teherautók üzemanyag-felhasználása.', 'a', 'Közvetlen kibocsátás = Scope 1.'],
+        ['A raktár villamosenergia-felhasználása.', 'b', 'Vásárolt energia = Scope 2.'],
+        ['Közvetlen kibocsátás.', 'a', 'Ez a Scope 1 meghatározása.'],
+        ['Közvetett kibocsátás vásárolt energiából.', 'b', 'Ez a Scope 2 meghatározása.'],
+        ['Az alvállalkozók fuvarozása.', 'n', 'Egyéb közvetett kibocsátás = Scope 3.'],
+        ['A csomagolóanyagok gyártása.', 'n', 'Scope 3.'],
+        ['A karbonlábnyom-számítás egyik kibocsátási kategóriája.', 'm', 'Mindkettő a Scope 1–2–3 rendszer része.'],
+        ['Az eredményt CO₂-egyenértékben (CO₂e) fejezik ki.', 'm', 'A karbonlábnyom mértékegysége CO₂e.']
+      ] }
+  ],
+
+  feladat: [
+    // ---------- igaz-hamis ----------
+    { id: 'ko-ih01', t: 'kozl', tip: 'ih', q: 'Az Európai Zöld Megállapodás szerint 2035-től minden új személygépkocsinak, városi autóbusznak és kisteherautónak kibocsátásmentesnek kell lennie.', a: true,
+      x: 'Így szerepel a dián; az átfogó cél a 2050-re klímasemleges EU.', f: 'o. 2' },
+    { id: 'ko-ih02', t: 'kozl', tip: 'ih', q: 'Az Európai Zöld Megállapodás célja, hogy a közlekedésből származó üvegházhatásúgáz-kibocsátás 2050-re 1990-hez képest 50%-kal csökkenjen.', a: false,
+      x: '90%-kal kell csökkennie 2050-re.', f: 'o. 2' },
+    { id: 'ko-ih03', t: 'kozl', tip: 'ih', q: 'A közlekedési szektor CO₂-kibocsátásának legnagyobb részét, kb. háromnegyedét a közúti közlekedés adja.', a: true,
+      x: 'Közút ~75%, légi 11,6%, vízi 10,6%, vasút ~1% (2018).', f: 'o. 69' },
+    { id: 'ko-ih04', t: 'kozl', tip: 'ih', q: 'A közlekedési szektoron belül a vasút CO₂-kibocsátása a legnagyobb, mert a villamos vasút sok áramot fogyaszt.', a: false,
+      x: 'A vasút a szektor CO₂-jének csak kb. 1%-a — a legkisebb. A legnagyobb a közút (~75%).', f: 'o. 62' },
+    { id: 'ko-ih05', t: 'kozl', tip: 'ih', q: 'A pályán való mozgás kötöttsége szerint a vízi közlekedés kényszerpályás, akárcsak a vasút.', a: false,
+      x: 'Kényszerpályás a vasút és a csővezetékes szállítás. A vízi és a közúti kötött vagy síkbeli, a légi térbeli pályán mozog.', f: 'o. 9' },
+    { id: 'ko-ih06', t: 'kozl', tip: 'ih', q: 'A szállítási viszonylat szerint a transzkontinentális közlekedés földrészt átszelő, az interkontinentális pedig földrészek közötti.', a: true,
+      x: 'A nemzetközi tranzit vagy két ország közötti, a belföldi helyközi vagy helyi.', f: 'o. 10' },
+    { id: 'ko-ih07', t: 'kozl', tip: 'ih', q: 'A vízi közlekedés nagy mennyiségű áru szállításánál a leggazdaságosabb, de viszonylag lassú és időjárásfüggő.', a: true,
+      x: 'További hátránya: háztól-házig nem lehet, és az áruk nagy igénybevételnek vannak kitéve.', f: 'o. 14' },
+    { id: 'ko-ih08', t: 'kozl', tip: 'ih', q: 'Az olajszennyezés felszámolásakor az égetés környezetbarát módszer, mert nem keletkeznek közben mérgező gázok.', a: false,
+      x: 'A dia kifejezetten jelzi: az égetésnél mérgező gázok keletkeznek.', f: 'o. 22' },
+    { id: 'ko-ih09', t: 'kozl', tip: 'ih', q: 'A dia szerint a légi közlekedés kb. 200 km-es távolság fölött előnyös.', a: false,
+      x: 'Kb. 800 km fölött előnyös.', f: 'o. 28' },
+    { id: 'ko-ih10', t: 'kozl', tip: 'ih', q: 'A repülés a globális utasszámnak csak kb. 1–2%-át adja, de az üzemanyag 10–15%-át használja el.', a: true,
+      x: 'Ezért nevezi a dia pazarló energiafelhasználásnak.', f: 'o. 30' },
+    { id: 'ko-ih11', t: 'kozl', tip: 'ih', q: 'A magas légkörben (9000 m felett) a repülőgépek által kibocsátott vízgőz megfagy, és a jégréteg üvegházként viselkedik.', a: true,
+      x: 'Így alakul ki a Cirrus felhőzet, ami melegíti a Földet.', f: 'o. 34' },
+    { id: 'ko-ih12', t: 'kozl', tip: 'ih', q: 'A közlekedési szektorhoz a csővezetékes szállításból csak a földgáz, a kőolaj és egyéb szénhidrogének szállítása tartozik.', a: true,
+      x: 'Csővezetéken víz, szennyvíz, hulladék is szállítható, de az nem a közlekedési szektor része.', f: 'o. 53' },
+    { id: 'ko-ih13', t: 'kozl', tip: 'ih', q: 'A csővezetékes szállítás egyik hátránya, hogy erősen időjárásfüggő.', a: false,
+      x: 'Éppen hogy független az időjárástól. Hátrányai: magas beruházási költség, kevés féle áru, viszonylag hosszú eljutási idő.', f: 'o. 53' },
+    { id: 'ko-ih14', t: 'kozl', tip: 'ih', q: 'A villamos vasút is okoz CO₂-kibocsátást, az áram előállításánál (energiatermelés).', a: true,
+      x: 'A dia a CO₂ forrásaként a dízelmozdonyokat és a villamos vasútnál az energiatermelést nevezi meg.', f: 'o. 63' },
+    { id: 'ko-ih15', t: 'kozl', tip: 'ih', q: 'A közúti közlekedés előnye a sűrű úthálózat, amely háztól-házig szállítást tesz lehetővé.', a: true,
+      x: 'További előnyök: rövid eljuttatási idő, sok árufajta szállítható.', f: 'o. 68' },
+    { id: 'ko-ih16', t: 'kozl', tip: 'ih', q: 'A dízelmotorok NOx-kibocsátása jellemzően alacsonyabb, mint a benzinmotoroké.', a: false,
+      x: 'Fordítva: a dízelé jellemzően magasabb. A dízel a fajlagos CO₂-ben kedvezőbb.', f: 'o. 71' },
+    { id: 'ko-ih17', t: 'kozl', tip: 'ih', q: 'A közúti közlekedés szállópor-kibocsátásának jelentős része nem a kipufogóból, hanem a fékbetétek, a gumiabroncsok és az útfelület kopásából származik.', a: true,
+      x: 'Az EEA 2023-as adatai szerint a PM10 77%-a és a PM2,5 60%-a nem kipufogó eredetű.', f: 'o. 74' },
+    { id: 'ko-ih18', t: 'kozl', tip: 'ih', q: 'Részecskeszűrőt (DPF) kizárólag dízelmotoroknál alkalmaznak.', a: false,
+      x: 'A dia szerint benzinmotoroknál is alkalmaznak részecskeszűrőt.', f: 'o. 74' },
+    { id: 'ko-ih19', t: 'kozl', tip: 'ih', q: 'A hálózatfejlesztés és az utazási idő csökkentése a fenntartható mobilitás visszatartó intézkedései közé tartozik.', a: false,
+      x: 'Ezek elősegítő intézkedések. Visszatartó: az egyéni közlekedés szabályozása, korlátozó intézkedések.', f: 'o. 85' },
+    { id: 'ko-ih20', t: 'kozl', tip: 'ih', q: 'A zöld vágány (a villamossínek közti és melletti terület füvesítése) csökkenti a városi hőszigethatást, valamint a por- és zajszintet.', a: true,
+      x: 'Előnyei még: javuló levegőminőség, hőmérséklet-csökkentés, esztétikus látvány.', f: 'o. 88' },
+    { id: 'ko-ih21', t: 'kozl', tip: 'ih', q: 'A hagyományos logisztika elsősorban a költségekre, a gyorsaságra és a megbízhatóságra koncentrál.', a: true,
+      x: 'A fenntartható logisztika ezt kiegészíti a környezeti és társadalmi hatások figyelembevételével.', f: 'o. 89' },
+    { id: 'ko-ih22', t: 'kozl', tip: 'ih', q: 'A fordított logisztika a termékek eljuttatása a gyártótól a fogyasztóhoz.', a: false,
+      x: 'Fordítva: a termékek, csomagolóanyagok, erőforrások visszajuttatása a fogyasztótól a gyártóhoz, forgalmazóhoz vagy újrahasznosító szervezethez.', f: 'o. 97' },
+    { id: 'ko-ih23', t: 'kozl', tip: 'ih', q: 'A karbonlábnyom-számításban a saját dízel teherautók üzemanyag-felhasználása Scope 3 (egyéb közvetett) kibocsátásnak számít.', a: false,
+      x: 'Ez közvetlen kibocsátás, vagyis Scope 1. Scope 3 például az alvállalkozók fuvarozása.', f: 'o. 100' },
+
+    // ---------- felsorolás ----------
+    { id: 'ko-fel01', t: 'kozl', tip: 'fel', q: 'Soroljon fel 5 légszennyező anyagot, amelyet a közúti közlekedés kibocsát (vagy amely belőle keletkezik)!', n: 5,
+      lista: [
+        { v: 'Szálló por (PM10, PM2,5)', k: ['por', 'pm'] },
+        { v: 'Szén-monoxid (CO)', k: ['szén-monox', 'szénmonox'] },
+        { v: 'Nitrogén-oxidok (NOx)', k: ['nitrogén', 'no2'] },
+        { v: 'Korom', k: ['korom'] },
+        { v: 'Nehézfémek (kadmium, króm, réz, higany, nikkel, platina, cink)', k: ['nehézfém', 'kadmium', 'króm', 'higany', 'nikkel', 'platina', 'cink'] },
+        { v: 'Szén-dioxid (CO₂)', k: ['szén-dioxid', 'széndioxid', 'szén dioxid', 'co2'] },
+        { v: 'Szénhidrogének (CH)', k: ['szénhidrog'] },
+        { v: 'Ólomvegyületek', k: ['ólom'] },
+        { v: 'Kén-dioxid (SO₂)', k: ['kén', 'so2'] },
+        { v: 'Ózon és peroxidok (fotokémiai reakciókból)', k: ['ózon', 'peroxid'] }
+      ], x: 'Az ózon és a peroxidok nem közvetlenül a kipufogóból jönnek, hanem fotokémiai reakciókban keletkeznek.', f: 'o. 70' },
+    { id: 'ko-fel02', t: 'kozl', tip: 'fel', q: 'Soroljon fel 5 beavatkozást, amellyel a várostervezés a fenntartható városi közlekedést segíti!', n: 5,
+      lista: [
+        { v: 'Autómentes belvárosok', k: ['belváros', 'autómentes öve', 'autómentes zón'] },
+        { v: 'Alacsony kibocsátású zónák', k: ['kibocsátású zón', 'alacsony kibocs', 'low emission', 'lez'] },
+        { v: 'Parkolódíj emelése, dugódíj bevezetése', k: ['parkolódíj', 'dugódíj', 'díj'] },
+        { v: 'Intermodális csomópontok', k: ['intermodál', 'csomópont'] },
+        { v: 'P+R parkolók, parkolóházak', k: ['p+r', 'p + r', 'parkolóház'] },
+        { v: 'Más közlekedési módok kedvezményessé tétele (pl. ingyenes tömegközlekedés)', k: ['kedvezm', 'ingyenes', 'tömegközl'] },
+        { v: 'Elkerülő utak építése', k: ['elkerülő'] },
+        { v: 'Szuperblokkok (Barcelona)', k: ['szuperblokk'] },
+        { v: 'Járműpark cseréje, új üzemanyagok, cargo bike', k: ['járműpark', 'cargo', 'elektromos', 'üzemanyag'] },
+        { v: 'Autómegosztás', k: ['megosztás', 'carshar', 'car shar'] },
+        { v: 'Autómentes Nap / Hét kampány', k: ['autómentes nap', 'autómentes hét', 'parking day'] },
+        { v: 'Forgalomcsillapítás, sebességkorlátozás', k: ['forgalomcsill', 'sebességkorl'] },
+        { v: 'Zöld vágány (füvesített villamospálya)', k: ['zöld vágány', 'füvesít', 'zöld infra'] }
+      ], x: 'Ehhez a dia szerint erős, határozott politikai vezetés kell (pl. Amszterdam, Koppenhága, Párizs).', f: 'o. 81, 86–88' },
+    { id: 'ko-fel03', t: 'kozl', tip: 'fel', q: 'Soroljon fel 5 elemet a környezettudatos vezetés (eco-driving) gyakorlatából!', n: 5,
+      lista: [
+        { v: 'Egyenletes sebesség fenntartása', k: ['egyenletes'] },
+        { v: 'Hirtelen gyorsítások és fékezések kerülése', k: ['hirtelen', 'gyorsít', 'fékezés'] },
+        { v: 'Motorfék használata megfelelő helyzetekben', k: ['motorfék'] },
+        { v: 'Optimális sebességfokozat megválasztása', k: ['fokozat', 'váltó'] },
+        { v: 'Indokolatlan alapjárati működés elkerülése', k: ['alapjárat'] },
+        { v: 'Gumiabroncsok megfelelő nyomásának fenntartása', k: ['gumi', 'abroncs', 'keréknyomás'] },
+        { v: 'Felesleges rakomány és tömeg csökkentése', k: ['rakomány', 'tömeg', 'súly', 'felesleges'] }
+      ], f: 'o. 91' },
+    { id: 'ko-fel04', t: 'kozl', tip: 'fel', q: 'Soroljon fel 5 résztvevőt, amelyek együtt a közlekedési rendszert alkotják!', n: 5,
+      lista: [
+        { v: 'Utasok', k: ['utas', 'személy'] },
+        { v: 'Anyagi javak és áruk', k: ['áru', 'anyagi jav', 'javak'] },
+        { v: 'Közlekedési eszközök (járművek)', k: ['eszköz', 'jármű'] },
+        { v: 'Közlekedési hálózatok', k: ['hálózat', 'útvonal'] },
+        { v: 'Kiszolgáló létesítmények', k: ['kiszolgál', 'létesítm', 'állomás', 'pályaudvar', 'repülőtér'] }
+      ], f: 'o. 7' },
+    { id: 'ko-fel05', t: 'kozl', tip: 'fel', q: 'Soroljon fel 3 pillért, amelyre a fenntartható logisztika épül!', n: 3,
+      lista: [
+        { v: 'Környezeti (kibocsátás, energia, hulladék, erőforrás-felhasználás)', k: ['környezet'] },
+        { v: 'Társadalmi (munkabiztonság, munkakörülmények, közösségi hatások)', k: ['társadalm', 'szociál'] },
+        { v: 'Gazdasági (költségcsökkentés, hatékonyság, versenyképesség)', k: ['gazdas', 'költség'] }
+      ], f: 'o. 89' },
+    { id: 'ko-fel06', t: 'kozl', tip: 'fel', q: 'Soroljon fel 4 fenntartható megoldást a városi „utolsó mérföld” (last-mile) kiszállításra!', n: 4,
+      lista: [
+        { v: 'Elektromos furgonok', k: ['elektromos', 'furgon'] },
+        { v: 'Cargo bike (teherszállító kerékpár)', k: ['cargo', 'kerékpár', 'bicikli'] },
+        { v: 'Csomagautomata (parcel locker)', k: ['csomagautomat', 'automata', 'parcel', 'locker'] },
+        { v: 'Városi konszolidációs központ (UCC)', k: ['konszolid', 'ucc', 'központ'] },
+        { v: 'Csúcsidőn kívüli kiszállítás (off-peak delivery)', k: ['csúcsid', 'off-peak', 'off peak'] },
+        { v: 'Zéró emissziós zónák', k: ['zéró', 'emisszi', 'zóna'] }
+      ], x: 'Last-mile: az áru eljuttatása a végső elosztási ponttól a fogyasztóhoz; az e-kereskedelem miatt egyre nagyobb gond.', f: 'o. 94' },
+
+    // ---------- kakukktojás ----------
+    { id: 'ko-kk01', t: 'kozl', tip: 'kk', q: 'Melyik NEM közlekedési ágazat a dia közlekedési rendszer ábráján?',
+      o: ['Vasúti', 'Vízi', 'Csővezetékes', 'Űrhajózási', 'Hírközlési'], a: 4,
+      x: 'A hírek, információk továbbítása a „szállítás tárgya” szerinti csoportosításban szerepel, de ágazatként nem. Ágazatok: szárazföldi (közúti, vasúti), vízi, légi, űrhajózási, csővezetékes.', f: 'o. 8' },
+    { id: 'ko-kk02', t: 'kozl', tip: 'kk', q: 'Melyik NEM a közúti közlekedés hátránya a dia szerint?',
+      o: ['Függ az időjárástól és a forgalmi viszonyoktól', 'Magas önköltség', 'Balesetveszélyes közlekedési ág', 'Útvonal-korlátozások, szállítási tilalmak', 'Ritka hálózat, háztól-házig ritkán valósítható meg'], a: 4,
+      x: 'Ez a vasút hátránya. A közút előnye éppen a sűrű, háztól-házig érő úthálózat.', f: 'o. 68' },
+    { id: 'ko-kk03', t: 'kozl', tip: 'kk', q: 'Melyik NEM szerepel a közúti közlekedés kipufogógázai között a dián?',
+      o: ['Szén-monoxid (CO)', 'Nitrogén-oxidok (NOx)', 'Kén-dioxid (SO₂)', 'Szén-dioxid (CO₂)', 'Alumínium-oxid (Al₂O₃)'], a: 4,
+      x: 'Az Al₂O₃ a rakéták (űrhajózás) légszennyezése között szerepel (o. 48), nem a közúti kipufogógázok között.', f: 'o. 70' },
+    { id: 'ko-kk04', t: 'kozl', tip: 'kk', q: 'Melyik NEM az eco-driving (környezettudatos vezetés) eleme?',
+      o: ['Egyenletes sebesség fenntartása', 'Motorfék használata megfelelő helyzetekben', 'Gumiabroncsok megfelelő nyomásának fenntartása', 'Felesleges rakomány csökkentése', 'Backhauling (visszfuvar szervezése)'], a: 4,
+      x: 'A backhauling is fenntartható logisztikai gyakorlat, de a rakományoptimalizáláshoz tartozik (o. 93), nem a vezetési technikához.', f: 'o. 91' },
+
+    // ---------- fogalom ----------
+    { id: 'ko-fog01', t: 'kozl', tip: 'fog', q: 'Mit jelent a közlekedés?',
+      v: 'Több elemből álló komplex rendszer, amelyben gazdasági és szolgáltató tevékenység folyik: személyek és dolgok (anyagi javak, áruk) tömeges, szervezett és rendszeres helyváltoztatása humán erőforrás és technikai eszközök igénybevételével. Célja a földrajzi távolságok leküzdése.',
+      k: [['helyváltoztat', 'szállít', 'eljut', 'mozgat'], ['személy', 'utas', 'ember'], ['áru', 'dolg', 'javak'], ['szervezett', 'rendszeres', 'tömeges', 'rendszer']],
+      x: 'A lényeg: személyek ÉS áruk szervezett helyváltoztatása. A cél (távolságok leküzdése) is jó pont.', f: 'o. 7' },
+    { id: 'ko-fog02', t: 'kozl', tip: 'fog', q: 'Mit jelent a fenntartható városi közlekedés (az OECD meghatározása szerint)?',
+      v: 'Olyan közlekedés, amely nem veszélyezteti a lakosság egészségét és az ökoszisztémákat, és a közlekedési igényeket úgy elégíti ki, hogy a megújuló erőforrásokat lassabban használja fel, mint ahogy újratermelődnek, a nem megújulókat pedig lassabban, mint ahogy az őket helyettesítő megújuló forrásokat elő lehet állítani.',
+      k: [['egészség'], ['ökoszisz', 'természet', 'környezet'], ['megújul'], ['lassabb', 'ütem', 'újratermel']],
+      x: 'Két rész: (1) nem árt az egészségnek és az ökoszisztémáknak, (2) az erőforrásokat lassabban fogyasztja, mint ahogy pótolhatók.', f: 'o. 80' },
+    { id: 'ko-fog03', t: 'kozl', tip: 'fog', q: 'Mit jelent a fenntartható logisztika?',
+      v: 'A logisztikai tevékenységek olyan tervezése, szervezése és végrehajtása, amely a termékek, alapanyagok és információk áramlását gazdaságilag hatékonyan biztosítja, miközben minimalizálja a környezeti terhelést és figyelembe veszi a társadalmi szempontokat.',
+      k: [['gazdas', 'hatékony', 'költség'], ['környezet'], ['társadalm', 'szociál'], ['áraml', 'szállít', 'termék', 'logiszt']],
+      x: 'A három pillér (gazdasági, környezeti, társadalmi) mind legyen benne.', f: 'o. 89' },
+    { id: 'ko-fog04', t: 'kozl', tip: 'fog', q: 'Mit jelent az eco-driving (környezettudatos vezetés)?',
+      v: 'Olyan vezetési technikák összessége, amelyek csökkentik az üzemanyag-fogyasztást, a károsanyag-kibocsátást és a járművek igénybevételét (pl. egyenletes sebesség, a hirtelen gyorsítások és fékezések kerülése).',
+      k: [['vezet'], ['üzemanyag', 'fogyaszt'], ['kibocsát', 'károsanyag', 'szennyez'], ['igénybevét', 'kopás', 'jármű']],
+      x: 'Mindhárom cél: kevesebb üzemanyag, kevesebb kibocsátás, kisebb járműkopás.', f: 'o. 91' },
+    { id: 'ko-fog05', t: 'kozl', tip: 'fog', q: 'Mi a karbonlábnyom?',
+      v: 'Egy termék, szolgáltatás, vállalat vagy tevékenység által közvetlenül és közvetetten okozott üvegházhatásúgáz-kibocsátás összesített értéke, CO₂-egyenértékben (CO₂e) kifejezve.',
+      k: [['üvegház', 'ühg', 'co2', 'szén-dioxid', 'kibocsát'], ['közvetlen', 'közvetett'], ['egyenérték', 'co2e', 'összes']],
+      x: 'A „közvetlenül és közvetetten” fontos — ezért van Scope 1, 2 és 3.', f: 'o. 100' },
+
+    // ---------- párosítás ----------
+    { id: 'ko-par01', t: 'kozl', tip: 'par', q: 'Párosítsa a közlekedési módot a közlekedési szektor CO₂-kibocsátásából való részesedésével (2018)!',
+      p: [['Közúti', 'kb. 75%'], ['Légi', '11,6%'], ['Vízi', '10,6%'], ['Vasúti', 'kb. 1%'], ['Űrhajózás', 'még nincs pontos adat']],
+      f: 'o. 16, 29, 46, 62, 69' },
+    { id: 'ko-par02', t: 'kozl', tip: 'par', q: 'Párosítsa a szállítási viszonylatot a jelentésével!',
+      p: [['Interkontinentális', 'földrészek között'], ['Transzkontinentális', 'egy földrészt átszelő'], ['Nemzetközi', 'tranzit vagy két ország közötti'], ['Belföldi', 'helyközi vagy helyi']],
+      f: 'o. 10' },
+    { id: 'ko-par03', t: 'kozl', tip: 'par', q: 'Párosítsa a rakományoptimalizálási módszert a lényegével!',
+      p: [['Load optimization', 'a rakomány optimális elhelyezése a járműben'], ['Load consolidation', 'több kisebb szállítmány összevonása egy fuvarba'], ['Backhauling', 'visszfuvar szervezése, hogy a jármű ne üresen térjen vissza'], ['Collaborative logistics', 'több vállalat szállítási kapacitásának közös használata'], ['Cross-docking', 'az áru közvetlen átrakása a beérkező járműből a kimenőbe']],
+      f: 'o. 93' },
+
+    // ---------- sorrend ----------
+    { id: 'ko-sor01', t: 'kozl', tip: 'sor', q: 'Állítsa sorba a közlekedési módokat a közlekedési szektor CO₂-kibocsátásából való részesedésük szerint, a legnagyobbtól!',
+      o: ['Közúti', 'Légi', 'Vízi', 'Vasúti'],
+      x: 'Közút ~75%, légi 11,6%, vízi 10,6%, vasút ~1% (2018).', f: 'o. 16, 29, 62, 69' }
+  ]
+});

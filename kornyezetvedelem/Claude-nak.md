@@ -1,0 +1,44 @@
+# Claude-nak — Környezetvédelem ZH-gyakorló (átadás)
+
+Statikus oldal, build nélkül: `index.html` dupla kattintással (file://) is fut. Klasszikus `<script>`-ek, `?v=N` cache-busting — **ha bármit módosítasz, emeld a `?v=` számot az index.html-ben mindenhol.**
+
+## A kurzus és a ZH
+- Környezetvédelem, AJNB_KMTM002, Dr. Schmeller Dalma (SZE). A felhasználó a **csütörtöki csoport**: ZH **2026-12-03 17:20** (`ZH_AT` az app.js-ben).
+- 60 pont, ponthatárok: 31 (2), 39 (3), 47 (4), 54 (5) — `CUTS`. Max. 12 pluszpont.
+- Forrás-prioritás: **1. a tanár hangfelvétele** (mi lesz a ZH-ban) → `D:\Kornyvedelem\_munka\ZH-iranytu.md`; **2. a diasorok** (számozott PDF-ek + `06_A biodiverzitás védelme.pptx`) → jegyzetek: `_munka\jegyzet\*.md`, nyers szöveg: `_munka\szoveg_utf8\*.txt`; 3. a 4 számozatlan könyv-PDF csak kiegészítés.
+- A ZH feladattípusai (a tanár szerint): igaz–hamis, párosítás (köztük „A / B / mindkettő / egyik sem”, pl. betétdíj vs. termékdíj), felsorolás (5 elem = 5 pont; 4 jó + 1 kakukktojás), fogalom saját szavakkal, **hulladék-piramis rajza = 7 pont**.
+
+## Fájlok
+```
+index.html            nav: Áttekintés / ▶ Most / Leckék / Gyakorlás / 🎯 Tanár; fejlécben ZH-visszaszámláló
+css/kv.css            a Jog-oldal dizájnja zöld–türkiz–kék színekkel; a végén a KV-specifikus részek (feladatmotor, piramis, ZH-sim)
+data/kv.js            window.KV gyűjtő: KV.add({tema, lecke, anim, parbaj, feladat})
+data/temak/NN-id.js   10 téma, egy fájl = egy KV.add(...) — séma: ADAT-SEMA.md
+js/fx.js              animációs segédek (reveal, words, ring, toast, confetti) — a Jog-oldalból
+js/feladat.js         window.KVF feladatmotor: ih, kk, fel, fog, par, sor, abmn — mount(el, f, o) → ctl
+js/app.js             router + minden nézet
+tools/check.js        adat-ellenőrző: `node tools/check.js` (0 hiba kell)
+ADAT-SEMA.md          a tartalom-fájlok sémája (a tartalom-ügynököknek írva)
+```
+Témák és id-előtagok: alap `al`, glob `gl`, levego `le`, viz `vi`, talaj `ta`, zaj `za`, biodiv `bi`, szab `sz`, kozl `ko`, hulladek `hu`. `w` = ZH-súly 0–3 (a tanár mennyit beszélt róla), `zh: 'pp:mm'` = a felvétel időbélyege, ahol a tanár ezt említette (🎯).
+
+## Nézetek (hash-router, app.js)
+- `#/` kezdőlap (ZH-formátum, ponthatárok, témák súllyal), `#/most` edző (következő legjobb lépés: utolsó 2 órában összefoglaló → piramis, ha még nem 7/7 → esedékes ismétlés → nagy súlyú, még nem látott lecke fókusz módban → leggyengébb téma váltakozó formában → ZH-sim).
+- `#/tanar` a felvétel minden ZH-utalása időbélyeggel; soronként a ±45 mp-en belüli 🎯 feladatok (`#/feladat?t=..&ts=..`).
+- `#/leckek`, `#/lecke/:id` (lényeg, 🎯 tanár-blokk, animált ábrák, kártyák, számok, csapdák, feladat-chipek típusonként, mini-kvíz), `#/sztori/:id` fókusz mód, `#/puska/:id` minden megoldás típusonként (nyomtatható).
+- `#/gyakorlas` menü; `#/feladat?t=&tip=&zh=1&n=&mode=hibak|most` feladatsor azonnali visszajelzéssel; `#/grind?zh=1&t=` darálás (2× egymás után jó = megy), 60-pontos becsléssel.
+- `#/zh` ZH-szimuláció: piramis (7) + 4 felsorolás + 2 párosítás + 1 „melyikre igaz” + 3 fogalom (2-2 p) + 2 kakukktojás + igaz–hamis 60 pontig. Témák `w` szerint, a 🎯 háromszoros eséllyel. Javítás a végén: fogalomnál önértékelés, felsorolásnál „Ez is jó volt”. Az eredmény `S.zh`-ba mentődik.
+- `#/piramis` hulladék-piramis (11. ea., o. 67 képe alapján: SZABÁLYOS piramis, fent a megelőzés): Nézd meg / Építsd fel / Mi hiányzik? / Papíron. `PIR` és `PIR_SZAK` konstans az app.js-ben.
+- `#/parbaj`, `#/parbaj/:id` (← A, → B, ↑ mindkettő, ↓ egyik sem), `#/villam` igaz–hamis swipe, `#/kartya` villámkártyák, `#/szamok` számok + idővonal, `#/osszefoglalo` egyoldalas átnézés (nyomtatható).
+
+## Feladatmotor (js/feladat.js)
+`KVF.mount(el, f, { exam, st, noFocus, ready(bool), auto(), submit(), regrade(r) })` → `{ grade(), result(), show(r, 'gyak'|'ertekel'), key(e) }`. `st` állapot visszaadható (ZH-sim navigáció). Pontozás: ih/kk 1, fel n, fog 2 (kulcsszó-arány ≥ .75 → 2, ≥ .4 → 1, önértékeléssel felülírható), par párok száma, sor elemek száma, abmn állítások száma. Ékezet- és kisbetű-független egyeztetés (`clean`, az alsó indexes számjegyeket is átírja: CO₂ → co2). Felsorolásnál egy elem jó, ha (1) bármelyik `k` kulcsszó benne van a beírt szövegben, vagy (2) a legalább 5 betűs beírás része a `v`-nek, vagy (3) pontosan a `v` zárójeles rövidítése (pl. „CO”, „NOx”). A lista sorrendjében keres, és egy elemet csak egyszer számol: ha egy kulcsszó egy korábbi elem szövegébe is beleillik, a check.js figyelmeztet.
+
+## Haladás
+localStorage `kv.v1` (`seen`, `wrong`, `srs`, `g` grind-szintek, `pb` párbaj %, `pir` piramis legjobb, `zh` szimuláció-eredmények, `xp`, `days`), `kv.tts`, `kv.theme`. SRS: rossz → 2 perc, jó → 10 p, 1 ó, 5 ó, 1 nap, 3 nap.
+
+## Ellenőrzés módosítás után
+```
+node --check js/app.js && node --check js/feladat.js && node tools/check.js
+```
+Böngészőben: konzol hiba nélkül, mobil (375 px) és sötét mód is.

@@ -24,6 +24,12 @@ Elméleti ZH-felkészítő a *Klasszikus fizika* tárgyhoz: 10 fejezet röviden,
 
 **▶ Itt:** https://nagylevy.github.io/tuzvedelem/fizika/ · továbbfejlesztéshez: [`fizika/Claude-nak.md`](fizika/Claude-nak.md)
 
+## 🌿 Környezetvédelem (új, a `kornyezetvedelem/` mappában)
+ZH-gyakorló a *Környezetvédelem* tárgyhoz (AJNB_KMTM002): 10 téma, kb. 800 feladat pontosan a ZH típusaiban (igaz–hamis, párosítás, „A / B / mindkettő / egyik sem”, felsorolás, kakukktojás, fogalom saját szavakkal).
+A tanár ZH előtti órájának felvétele alapján súlyozva: minden kiemelt anyag 🎯 jelet kap időbélyeggel. Hulladék-piramis gyakorló (7 pont), párbajok, darálás, 60 pontos ZH-szimuláció jeggyel.
+
+**▶ Itt:** https://nagylevy.github.io/tuzvedelem/kornyezetvedelem/ · továbbfejlesztéshez: [`kornyezetvedelem/Claude-nak.md`](kornyezetvedelem/Claude-nak.md)
+
 ## Futtatás helyben
 Nincs build, nincs telepítés: töltsd le, és nyisd meg az `index.html`-t a böngészőben.
 A haladás a böngésző helyi tárolójában (localStorage) marad.
