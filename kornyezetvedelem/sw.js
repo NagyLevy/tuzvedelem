@@ -1,7 +1,7 @@
 /* Offline (vonatra): az első online megnyitáskor eltárolja az oldalt és minden fájlját, amit az index.html behúz.
    A videók hangja (hang/, ~94 MB) nincs benne: offline a kurzus-videó a böngésző felolvasójára vált.
    Új verziónál (az index.html ?v= számával együtt) emeld a C-t is, hogy a régi tár törlődjön. */
-const C = 'kv-v9';
+const C = 'kv-v10';
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

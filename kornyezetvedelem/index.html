@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/kv.css?v=9" />
-  <link rel="stylesheet" href="css/kurzus.css?v=9" />
-  <link rel="stylesheet" href="css/atnez.css?v=9" />
+  <link rel="stylesheet" href="css/kv.css?v=10" />
+  <link rel="stylesheet" href="css/kurzus.css?v=10" />
+  <link rel="stylesheet" href="css/atnez.css?v=10" />
 </head>
 <body>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -33,6 +33,9 @@
       <a href="#/atnezes" data-nav="atnezes">🚆 Átnézés</a>
     </nav>
     <span class="zh-pill" id="zhPill" hidden></span>
+    <a class="icon-btn sync-btn" href="#/sync" aria-label="Szinkron a telefonnal" title="📱 Szinkron: haladás át a telefonra">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 1.5h8A2.5 2.5 0 0 1 18.5 4v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 20V4A2.5 2.5 0 0 1 8 1.5zM7.5 5v13h9V5zM10.5 19.6h3v1.1h-3z"/></svg>
+    </a>
     <button class="icon-btn" id="themeBtn" aria-label="Világos / sötét mód" title="Világos / sötét mód">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
     </button>
@@ -50,33 +53,34 @@
 
   <footer class="foot">
     <p>Környezetvédelem (AJNB_KMTM002) · ZH-gyakorló · Forrás: az előadások diasorai (elsődleges), a tanár ZH előtti órájának hangfelvétele (mi jön a ZH-ban), kiegészítésként az ajánlott irodalom.</p>
-    <p class="muted">A haladásod csak ebben a böngészőben tárolódik. A 🎯 jel a tanár által a felvételen kiemelt anyagot jelöli (időbélyeggel). · <a href="#/tanar">🎯 Mit mondott a tanár?</a></p>
+    <p class="muted">A haladásod csak ebben a böngészőben tárolódik. A 🎯 jel a tanár által a felvételen kiemelt anyagot jelöli (időbélyeggel). · <a href="#/tanar">🎯 Mit mondott a tanár?</a> · <a href="#/sync">📱 Szinkron a telefonnal</a></p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 
   <!-- Classic scripts: dupla kattintással (file://) is működik, szerver nélkül. -->
-  <script src="data/kv.js?v=9"></script>
-  <script src="data/temak/01-alap.js?v=9"></script>
-  <script src="data/temak/02-glob.js?v=9"></script>
-  <script src="data/temak/03-levego.js?v=9"></script>
-  <script src="data/temak/04-viz.js?v=9"></script>
-  <script src="data/temak/05-talaj.js?v=9"></script>
-  <script src="data/temak/06-zaj.js?v=9"></script>
-  <script src="data/temak/07-biodiv.js?v=9"></script>
-  <script src="data/temak/08-szab.js?v=9"></script>
-  <script src="data/temak/09-kozl.js?v=9"></script>
-  <script src="data/temak/10-hulladek.js?v=9"></script>
-  <script src="data/kajak.js?v=9"></script>
-  <script src="data/kurzus/A.js?v=9"></script>
-  <script src="data/kurzus/B.js?v=9"></script>
-  <script src="data/kurzus/C.js?v=9"></script>
-  <script src="data/kurzus/D.js?v=9"></script>
-  <script src="data/kurzus/E.js?v=9"></script>
-  <script src="data/hang.js?v=9"></script>
-  <script src="js/fx.js?v=9"></script>
-  <script src="js/feladat.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="data/kv.js?v=10"></script>
+  <script src="data/temak/01-alap.js?v=10"></script>
+  <script src="data/temak/02-glob.js?v=10"></script>
+  <script src="data/temak/03-levego.js?v=10"></script>
+  <script src="data/temak/04-viz.js?v=10"></script>
+  <script src="data/temak/05-talaj.js?v=10"></script>
+  <script src="data/temak/06-zaj.js?v=10"></script>
+  <script src="data/temak/07-biodiv.js?v=10"></script>
+  <script src="data/temak/08-szab.js?v=10"></script>
+  <script src="data/temak/09-kozl.js?v=10"></script>
+  <script src="data/temak/10-hulladek.js?v=10"></script>
+  <script src="data/kajak.js?v=10"></script>
+  <script src="data/kurzus/A.js?v=10"></script>
+  <script src="data/kurzus/B.js?v=10"></script>
+  <script src="data/kurzus/C.js?v=10"></script>
+  <script src="data/kurzus/D.js?v=10"></script>
+  <script src="data/kurzus/E.js?v=10"></script>
+  <script src="data/hang.js?v=10"></script>
+  <script src="js/qr.js?v=10"></script>
+  <script src="js/fx.js?v=10"></script>
+  <script src="js/feladat.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

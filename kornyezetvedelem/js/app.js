@@ -137,7 +137,7 @@
       home: viewHome, most: viewCoach, leckek: viewLessons, lecke: () => viewLesson(parts[1]), sztori: () => viewStory(parts[1]), puska: () => viewPuska(parts[1]),
       gyakorlas: viewPractice, feladat: () => viewSet(params), grind: () => viewGrind(params), zh: () => viewExam(params), piramis: viewPyramid,
       parbaj: () => (parts[1] ? viewDuel(parts[1]) : viewDuelList()), villam: () => viewSwipe(params), kartya: () => viewFlash(params),
-      szamok: viewNumbers, osszefoglalo: viewSummary, tanar: viewTeacher, atnezes: viewRevise, kurzus: () => (parts[1] != null ? viewKurzusLesson(parts[1]) : viewKurzus()),
+      szamok: viewNumbers, osszefoglalo: viewSummary, tanar: viewTeacher, atnezes: viewRevise, sync: () => viewSync(parts[1]), kurzus: () => (parts[1] != null ? viewKurzusLesson(parts[1]) : viewKurzus()),
     };
     (views[page] || viewHome)();
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -1319,6 +1319,7 @@
         <h1 class="h-hero word-rise">Vonaton is: <span class="grad-text">kérdés, aztán válasz.</span></h1>
         <p class="lead reveal">A ZH-kérdések ${mind ? 'a tanár sorrendjében' : 'a Kettes-út sorrendjében, a legbiztosabb pontokkal kezdve'}. Gondold végig a választ, koppints, nézd meg, jelöld. Ami ↺, az a <a href="#/feladat?mode=hibak">Hibáim</a> közé is bekerül.</p>
         <p class="rv-off" id="rvOff" hidden></p>
+        <p class="rv-sync reveal"><a class="chip" href="#/sync">📱 Haladás át a telefonra (QR)</a></p>
         <div class="seg km-seg reveal" role="group" aria-label="Melyik út"><button data-kut=""${mind ? '' : ' class="on"'}>🎯 Kettes-út <small>${KETTES.length}</small></button><button data-kut="mind"${mind ? ' class="on"' : ''}>📚 Mind a ${KAJAK.length}</button></div>
         <div class="seg km-seg reveal" role="group" aria-label="Mennyi kérdés"><button data-rvx=""${x ? '' : ' class="on"'}>⚡ A lényeg <small>${x ? other : all}</small></button><button data-rvx="1"${x ? ' class="on"' : ''}>📋 Bővebben <small>${x ? all : other}</small></button></div></section>
       <div class="rv-tools"><div class="seg rv-f" role="group" aria-label="Szűrés">${[['', 'Mind'], ['no', '↺ Még nem'], ['new', '⬜ Új']].map(([k, l]) => `<button data-rvf="${k}"${flt === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
@@ -1376,6 +1377,156 @@
     count();
     filter();
     offBadge($('#rvOff', v));
+  }
+
+  /* ---------- 📱 Szinkron: a haladás átvitele gép ⇄ telefon, szerver nélkül: az állapot tömörítve egy linkben / QR-kódban (js/qr.js).
+     Összefésül, nem felülír: mindenből a jobbik / újabb marad, így oda-vissza is lehet küldeni. ---------- */
+  const SITE = 'https://nagylevy.github.io/tuzvedelem/kornyezetvedelem/';
+  const syncBase = () => (location.protocol === 'https:' ? location.origin + location.pathname : SITE);
+  const toMin = (t) => Math.round((t || 0) / 60000);
+  const forIn = (o, fn) => Object.keys(o || {}).forEach((k) => fn(k, o[k]));
+  /* tömör formátum; lite = ami a QR-ba mindenképp beleférjen: kész leckék, jelölések, hibák, grind-szintek */
+  const syncPack = (lite) => {
+    const o = { v: 1, k: {}, r: S.rev, w: S.wrong, p: [S.pir.best, S.pir.n], z: S.zh, x: S.xp, b: S.best, c: S.coachN, pb: S.pb };
+    forIn(S.kurzus, (k, u) => { o.k[k] = [toMin(u.d), u.ok, u.n]; });
+    if (lite) { o.g = {}; forIn(S.g, (k, g) => { if (g) o.g[k] = g; }); return o; }
+    o.s = {};
+    o.st = {};
+    o.d = S.days;
+    new Set([...Object.keys(S.seen), ...Object.keys(S.srs), ...Object.keys(S.g)]).forEach((id) => {
+      const a = S.seen[id] || {}, r = S.srs[id];
+      o.s[id] = [a.ok || 0, a.bad || 0, a.last || 0, r ? r.b : -1, r ? toMin(r.due) : 0, S.g[id] || 0];
+    });
+    forIn(S.story, (k, t) => { o.st[k] = toMin(t); });
+    return o;
+  };
+  const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  const pipeTo = async (u8, t) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(t)).arrayBuffer());
+  /* 'z' + deflate-raw (ha a böngésző tudja), különben 'j' + sima JSON */
+  const syncEncode = async (o) => {
+    const u8 = new TextEncoder().encode(JSON.stringify(o));
+    if ('CompressionStream' in window) { try { return 'z' + b64u(await pipeTo(u8, new CompressionStream('deflate-raw'))); } catch (e) { /* régi böngésző */ } }
+    return 'j' + b64u(u8);
+  };
+  const syncDecode = async (code) => {
+    const u8 = unb64u(code.slice(1));
+    const raw = code[0] === 'z' ? await pipeTo(u8, new DecompressionStream('deflate-raw')) : code[0] === 'j' ? u8 : null;
+    const o = raw && JSON.parse(new TextDecoder().decode(raw));
+    if (!o || o.v !== 1) throw new Error('rossz kód');
+    return o;
+  };
+  const syncMerge = (o) => {
+    const mx = (a, b) => Math.max(a || 0, b || 0);
+    forIn(o.k, (k, [d, ok, n]) => { if (!S.kurzus[k]) S.kurzus[k] = { d: d * 60000, ok, n }; });
+    forIn(o.r, (k, r) => { S.rev[k] = r; });
+    forIn(o.g, (k, g) => { S.g[k] = mx(S.g[k], g); });
+    forIn(o.s, (id, [ok, bad, last, b, due, g]) => {
+      const a = S.seen[id];
+      if (!a) S.seen[id] = { ok, bad, last };
+      else { a.ok = mx(a.ok, ok); a.bad = mx(a.bad, bad); }
+      if (b >= 0 && (!S.srs[id] || due * 60000 > S.srs[id].due)) S.srs[id] = { b, due: due * 60000 };
+      if (g) S.g[id] = mx(S.g[id], g);
+    });
+    forIn(o.pb, (k, p) => { S.pb[k] = mx(S.pb[k], p); });
+    forIn(o.st, (k, t) => { S.story[k] = mx(S.story[k], t * 60000); });
+    forIn(o.d, (k, n) => { S.days[k] = mx(S.days[k], n); });
+    S.wrong = [...new Set(S.wrong.concat(o.w || []))].filter((id) => task(id));
+    if (o.p) { S.pir.best = mx(S.pir.best, o.p[0]); S.pir.n = mx(S.pir.n, o.p[1]); }
+    const zk = new Set(S.zh.map((z) => z.d + '|' + z.p));
+    (o.z || []).forEach((z) => { if (!zk.has(z.d + '|' + z.p)) S.zh.push(z); });
+    S.xp = mx(S.xp, o.x);
+    S.best = mx(S.best, o.b);
+    S.coachN = mx(S.coachN, o.c);
+    save();
+  };
+  const syncSum = (o) => [
+    [Object.keys(o.k || {}).length, 'kész lecke'],
+    [Object.keys(o.r || {}).length, '✓ / ↺ jelölés'],
+    [(o.w || []).length, 'hiba'],
+    [Object.keys(o.s || o.g || {}).length, o.s ? 'feladat haladása' : 'grind-szint'],
+    [o.x || 0, 'XP'],
+  ];
+  const sumHTML = (rows) => `<div class="sy-sum">${rows.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
+  const copyText = async (t) => {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* régi böngésző / file:// */ }
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* nem megy */ }
+    ta.remove();
+    return ok;
+  };
+
+  function viewSync(code) {
+    if (code && code !== 'ok') return viewSyncIn(code);
+    const v = mount(`<div class="wrap sy">
+      <section class="hero sy-hero"><p class="eyebrow">📱 Szinkron · gép ⇄ telefon, szerver nélkül</p>
+        <h1 class="h-hero word-rise">Vidd át a <span class="grad-text">haladásod.</span></h1>
+        <p class="lead reveal">Olvasd be a kódot a <b>telefon kamerájával</b>: megnyílik az oldal, és egy koppintással <b>összefésüli</b> a haladásodat. Semmi nem vész el, mindenből a jobbik marad, így vissza is küldheted.</p></section>
+      <div class="sy-grid">
+        <div class="card sy-card reveal"><h3 class="h-card">① Olvasd be a telefonnal</h3><div class="sy-qr" id="syQr" role="button" tabindex="0" aria-label="QR-kód nagyítása"><p class="muted">Készül…</p></div><p class="muted sy-cap" id="syCap"></p></div>
+        <div class="card sy-card reveal"><h3 class="h-card">② Ez megy át</h3><div id="sySum">${sumHTML(syncSum(syncPack(false)))}</div>
+          <div class="btn-row sy-btns"><button class="btn" id="syCopy" disabled>🔗 Link másolása</button>${navigator.share ? '<button class="btn alt" id="syShare" disabled>📤 Megosztás</button>' : ''}</div>
+          <p class="sy-note"><b>Telefonról vissza a gépre:</b> a telefonon nyisd meg ezt az oldalt, nyomd meg a ${navigator.share ? '📤 Megosztást' : '🔗 Link másolását'}, küldd el magadnak (Messenger, e-mail), és a gépen nyisd meg a linket.</p>
+          <p class="sy-note">⚠️ Abban a böngészőben nyisd meg, amiben tanulni szoktál: a haladás böngészőnként külön tárolódik.</p></div>
+      </div>
+      <details class="card sy-paste reveal"><summary>📋 Van egy linked vagy kódod? Illeszd be ide</summary>
+        <textarea id="syIn" rows="3" placeholder="https://…#/sync/z…" spellcheck="false"></textarea><div class="btn-row"><button class="btn" id="syGo">📥 Átvétel</button></div></details>
+    </div>`);
+    let url = '';
+    (async () => {
+      const base = syncBase() + '#/sync/';
+      url = base + (await syncEncode(syncPack(false)));
+      let qr = window.QR ? QR.svg(url) : null, lite = false;
+      if (!qr && window.QR) { lite = true; qr = QR.svg(base + (await syncEncode(syncPack(true)))); }
+      if (!v.isConnected) return;
+      $('#syQr', v).innerHTML = qr || '<p class="muted">Ehhez túl sok a haladásod: küldd át a linkkel.</p>';
+      $('#syCap', v).textContent = lite ? 'A kódba a lényeg fért: kész leckék, ✓ / ↺ jelölések, hibák, grind-szintek. A teljes haladáshoz (az ismétlések időzítése is) küldd át a linket.' : qr ? 'Koppints rá a nagyításhoz. Ha nem olvassa be: küldd át a linket.' : '';
+      $$('#syCopy, #syShare', v).forEach((b) => { b.disabled = false; b.dataset.url = url; });
+    })();
+    const zoom = () => { const q = $('#syQr', v); if (q.querySelector('svg')) q.classList.toggle('big'); };
+    v.addEventListener('click', async (e) => {
+      if (e.target.closest('#syQr')) zoom();
+      else if (e.target.closest('#syCopy')) FX.toast((await copyText(url)) ? '🔗 A link a vágólapon: küldd el magadnak' : 'Nem sikerült másolni');
+      else if (e.target.closest('#syShare')) { try { await navigator.share({ title: 'Környezetvédelem ZH — haladás', url }); } catch (er) { /* bezárta */ } }
+      else if (e.target.closest('#syGo')) {
+        const m = ($('#syIn', v).value || '').trim().match(/(?:#\/sync\/)?([zj][A-Za-z0-9_-]{8,})\s*$/);
+        if (m) location.hash = '#/sync/' + m[1];
+        else FX.toast('Ez nem szinkron-link');
+      }
+    });
+    const onKey = (e) => {
+      const q = $('#syQr', v);
+      if (e.key === 'Escape' && q.classList.contains('big')) q.classList.remove('big');
+      else if ((e.key === 'Enter' || e.key === ' ') && e.target === q) { e.preventDefault(); zoom(); }
+    };
+    document.addEventListener('keydown', onKey);
+    cleanup = () => document.removeEventListener('keydown', onKey);
+  }
+
+  /* #/sync/<kód> — a telefon (vagy a gép) itt veszi át a másik eszköz haladását */
+  function viewSyncIn(code) {
+    const v = mount(`<div class="wrap sy"><section class="hero sy-hero"><p class="eyebrow">📱 Szinkron</p>
+      <h1 class="h-hero">📥 Haladás <span class="grad-text">érkezett.</span></h1><div id="syBody"><p class="lead">Kicsomagolás…</p></div></section></div>`);
+    const body = (h) => { if (v.isConnected) $('#syBody', v).innerHTML = h; };
+    syncDecode(code).then((o) => {
+      const inc = syncSum(o), here = syncSum(syncPack(false));
+      body(`<p class="lead">Ez jött a másik eszközről. <b>Összefésülöm</b> az itteni haladásoddal: semmi nem vész el, mindenből a jobbik marad.</p>
+        <div class="sy-cmp"><div><h3>Érkezik</h3>${sumHTML(inc)}</div><div><h3>Itt most</h3>${sumHTML(here)}</div></div>
+        <div class="btn-row"><button class="btn big-go" id="syMerge">✅ Összefésülés</button><a class="btn alt" href="#/">Mégse</a></div>`);
+      const b = $('#syMerge', v);
+      if (b) b.addEventListener('click', () => {
+        syncMerge(o);
+        history.replaceState(null, '', location.pathname + location.search + '#/sync/ok');
+        FX.toast('✅ Átvéve');
+        body(`<p class="lead"><b>✅ Kész!</b> Most itt ennyi van:</p>${sumHTML(syncSum(syncPack(false)))}
+          <div class="btn-row"><a class="btn big-go" href="#/atnezes">🚆 Átnézés</a><a class="btn alt" href="#/kurzus">🎓 Kurzus</a><a class="btn alt" href="#/most">▶ Most</a></div>`);
+      });
+    }).catch(() => body('<p class="lead">Ezt a kódot nem tudom kiolvasni: csonka a link, vagy túl régi a böngésző. Kérj újat: a másik eszközön nyisd meg a 📱 Szinkront.</p><div class="btn-row"><a class="btn" href="#/sync">📱 Szinkron</a></div>'));
   }
 
   /* ---------- ZH-szimuláció: 60 pont, a tanár formátumában, javítás a végén ---------- */
@@ -1871,7 +2022,7 @@
       <a class="next-card" href="${p.href}" id="goNext" style="--tc:${p.c}"><div class="nc-ic">${p.ic}</div>
         <div class="nc-body"><div class="nc-k">Most ezt · kb. ${p.perc} perc</div><div class="nc-t">${esc(p.title)}</div><div class="nc-why">${esc(p.why)}</div></div><div class="nc-go" aria-hidden="true">▶</div></a>
       <div class="coach-alt reveal"><span>Inkább mást?</span>
-        ${kurHas() ? '<a class="chip" href="#/kurzus">🎓 Kurzus</a>' : ''}<a class="chip" href="#/atnezes">🚆 Átnézés</a>${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
+        ${kurHas() ? '<a class="chip" href="#/kurzus">🎓 Kurzus</a>' : ''}<a class="chip" href="#/atnezes">🚆 Átnézés</a><a class="chip" href="#/sync">📱 Szinkron</a>${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
       <div class="grid grid-2 coach-stats">
         <div class="card reveal"><h3 class="h-card">Mai adag</h3>${FX.ring(Math.min(100, Math.round((todayN / goal) * 100)), `<span class="pct">${todayN}</span>`)}<p class="muted">válasz ma · cél: ${goal}</p></div>
         <div class="card reveal"><h3 class="h-card">Ismétlésre vár</h3><div class="big-n">${due}</div><p class="muted">A rossz válaszokat 2 perc múlva, a jókat egyre ritkábban hozza vissza.</p></div></div>
@@ -1887,6 +2038,7 @@
     return `<div class="grid grid-3">
       ${kurHas() ? tile('#/kurzus', '🎓', '#bf5af2', KUT === 'mind' ? 'ZH-kurzus' : 'ZH-kurzus: Kettes-út', `${KUT === 'mind' ? `Mind a ${KAJAK.length} dolog, amit a tanár mondott` : `A legbiztosabb pontok ${KETTES.length} rövid leckében`}: animált videó felolvasással, magyarázat, aztán rövid kérdések, amíg megy.`, `${kurN()} / ${kOrder().length} lecke kész`) : ''}
       ${tile('#/atnezes', '🚆', '#64d2ff', 'Átnézés (vonatra)', 'A ZH-kérdések kérdés → válasz kártyákon: gondold végig, koppints, jelöld. Egyszer megnyitva net nélkül is megy.', `${Object.keys(S.rev).length} jelölve`)}
+      ${tile('#/sync', '📱', '#5ac8fa', 'Szinkron gép ⇄ telefon', 'QR-kóddal vagy linkkel átviszi a haladásodat a másik eszközre. Összefésül, nem felülír.', 'QR')}
       ${STRICT ? tile('#/grind?k=all', '🔥', '#ff453a', 'Tanár-grind', `A tanár ${KAJAK.length} dolga az ő sorrendjében, amíg mind megy. Amit rontasz, visszajön, ami kétszer jó, kiesik. A kész dolgok kipipálódnak.`, `${KAJAK.filter(kDone).length} / ${KAJAK.length} kipipálva`) : ''}
       ${STRICT ? '' : tile('#/grind?zh=1', '🎯', '#ff453a', 'Grind — a tanár kiemeltjei', 'Vegyesen minden ZH-feladattípus abból, amit a tanár említett. Amit rontasz, visszajön; ami kétszer megy, kiesik.', `${gStats(ZHF).m} / ${ZHF.length} megy`)}
       ${tile('#/zh', '⏱️', '#ff9f0a', 'ZH-szimuláció', '60 pont a tanár formátumában: piramis, felsorolás, párosítás, fogalom, igaz–hamis. Javítás és jegy a végén.', S.zh.length ? `legjobb: ${fmt1(Math.max(...S.zh.map((x) => x.p)))} / 60` : 'Főpróba')}
