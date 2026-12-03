@@ -12,7 +12,8 @@ Statikus oldal, build nélkül: `index.html` dupla kattintással (file://) is fu
 
 ## Fájlok
 ```
-index.html            nav: Áttekintés / ▶ Most / 🎓 Kurzus / Gyakorlás / 🎯 Tanár; fejlécben ZH-visszaszámláló
+index.html            nav: Áttekintés / ▶ Most / 🎓 Kurzus / Gyakorlás / 🚆 Átnézés (a 🎯 Tanár a gyakorlás-csempéről és a láblécből); fejlécben ZH-visszaszámláló
+sw.js                 service worker (csak https-en regisztrál): az index.html összes src/href fájlja offline, a hang/ nem. Tár neve `kv-vN` — a ?v=-vel együtt emeld!
 css/kv.css            a Jog-oldal dizájnja zöld–türkiz–kék színekkel; a végén a KV-specifikus részek (feladatmotor, piramis, ZH-sim)
 data/kv.js            window.KV gyűjtő: KV.add({tema, lecke, anim, parbaj, feladat})
 data/temak/NN-id.js   10 téma, egy fájl = egy KV.add(...) — séma: ADAT-SEMA.md
@@ -26,6 +27,7 @@ ADAT-SEMA.md          a tartalom-fájlok sémája (a tartalom-ügynököknek ír
 data/kurzus/A–E.js    ZH-kurzus: KV.lec({key, cim, ico, perc, video:[jelenetek], egy, reszek, hasonlat, horog, zh, csapdak}) — kajak-tételenként
                       egy lecke, kulcs = a tétel ids[0]-ja. Séma, jelenettípusok, írási szabályok: KURZUS-SEMA.md
 css/kurzus.css        a kurzus térképe, leckeoldala és a „videó”-lejátszó (container query: cqmin)
+css/atnez.css         a 🚆 Átnézés oldal (kérdés → válasz kártyák)
 data/hang.js          KV.hang = {lecke: {v: [[hash, mp, [szó-kezdőidők]]…], x: [[hash, mp]…]}} — GENERÁLT (tools/hang.py)
 hang/<lecke>/v<n>.mp3 a videó-jelenetek felolvasása, x<n>.mp3 a magyarázat-részeké (Noémi, edge-tts, +5%)
 tools/hang-dump.js    a felolvasandó szövegek JSON-ban; tools/hang.py legyártja a hiányzó / elavult (hash) klipeket
@@ -39,6 +41,7 @@ localStorage `kv.mind`: nincs = **⚡ mag** (alapból, `m`-ek, 85), `'lista'` = 
 - `#/` kezdőlap (ZH-formátum, ponthatárok, témák súllyal), `#/most` edző (következő legjobb lépés: utolsó 2 órában összefoglaló → piramis, ha még nem 7/7 → esedékes ismétlés → nagy súlyú, még nem látott lecke fókusz módban → leggyengébb téma váltakozó formában → ZH-sim).
 - `#/tanar` a `KV.kajak` tételei a tanár sorrendjében (🎙️ / 📝 / mindkettő), soronként `#/feladat?k=<i>` (a módnak megfelelő feladatok), `&x=1` = a tétel összes feladata, `#/feladat?k=all` = végig sorban. NEM-lista + figyelmeztetés a válaszsor 5 szintes piramisáról (`PIR_WARN`, a piramis-oldalon is). A régi `#/feladat?t=..&ts=..` (±45 mp) is működik.
 - `#/kurzus` **ZH-kurzus**: alapból a **Kettes-út** (`KETTES` az app.js-ben: 21 kajak-index fontossági sorrendben, a kettes 31 pontjához — a felhasználónak a kettes is elég, csak ne kelljen vizsgáznia), kapcsolóval (`kv.kut = 'mind'`) mind a 69 lecke fejezetenként. `kOrder()` adja az aktuális sorrendet; `kurNext(after)` a következő kész-nem-lévő lecke ebben a sorrendben. `#/kurzus/<kajak-index>` egy lecke: ① videó (`kPlayer`: animált jelenetek, karaoke-felirat, előre legyártott Noémi-hang, ha nincs vagy elavult → böngésző-felolvasó; `kv.khang` = hang be/ki, külön a feladatok `kv.tts`-étől) → ② magyarázat (🔊 részenként) → ③ rövid kérdések grind-szerűen (`kurPool`), a végén `S.kurzus[key] = {d, ok, n}` + 30 XP. Ha egy lecke `say`/`reszek` szövegét módosítod: `node tools/hang-dump.js > ki.json && python tools/hang.py ki.json` (csak a változottat gyártja újra).
+- `#/atnezes` **🚆 Átnézés (vonatra)**: a ZH-kérdések kérdés → válasz kártyákon, a `kOrder()` sorrendjében (Kettes-út / mind, ugyanaz a `kv.kut`). Tételenként a mag (`m`) feladatai, „Bővebben” (`kv.rvx`) = a tétel összes (`ids`), plusz a lecke `zh.kerdes`/`zh.valasz`-a „🎓 Kifejtve” kártyán (ha nem egyezik egy feladat kérdésével) a `horog`-gal és a `csapdak`-kal. A válasz előtt a választható elemek látszanak (`revQ`: kakukktojás opciói, párosítás bal oldala, sorrend ábécérendben, párbaj állításai). ✓ Tudtam / ↺ Még nem → `S.rev[id]` + `record()` (a ↺ a Hibáimba kerül); szűrő `kv.rvf`, „válaszok kinyitva” `kv.rvo`. Az utolsó 2 órában az edző ide küld.
 - `#/leckek`, `#/lecke/:id` (lényeg, 🎯 tanár-blokk, animált ábrák, kártyák, számok, csapdák, feladat-chipek típusonként, mini-kvíz), `#/sztori/:id` fókusz mód, `#/puska/:id` minden megoldás típusonként (nyomtatható).
 - `#/grind?k=all` **Tanár-grind**: a `KV.kajak` tételei a tanár sorrendjében (nem `weave`), a kártyán a tétel szövege (`.kctx`); egy tétel kipipálva, ha minden (módnak megfelelő) feladata `S.g >= 2` (`kDone`) — ilyenkor toast. Kezdőkép: kipipálós lista témánként (`kGroups()`), `#/grind?k=<i>&go=1` = csak egy tétel, a végén „Következő dolog ▶”. Szigorú módban ez az első gyakorlás-csempe, és az edző is ezt ajánlja (a piramis és az esedékes ismétlés után).
 - `#/gyakorlas` menü; `#/feladat?t=&tip=&zh=1&n=&mode=hibak|most` feladatsor azonnali visszajelzéssel; `#/grind?zh=1&t=` darálás (2× egymás után jó = megy), 60-pontos becsléssel.
@@ -50,7 +53,7 @@ localStorage `kv.mind`: nincs = **⚡ mag** (alapból, `m`-ek, 85), `'lista'` = 
 `KVF.mount(el, f, { exam, st, noFocus, ready(bool), auto(), submit(), regrade(r) })` → `{ grade(), result(), show(r, 'gyak'|'ertekel'), key(e) }`. `st` állapot visszaadható (ZH-sim navigáció). Pontozás: ih/kk 1, fel n, fog 2 (kulcsszó-arány ≥ .75 → 2, ≥ .4 → 1, önértékeléssel felülírható), par párok száma, sor elemek száma, abmn állítások száma. Ékezet- és kisbetű-független egyeztetés (`clean`, az alsó indexes számjegyeket is átírja: CO₂ → co2). Felsorolásnál egy elem jó, ha (1) bármelyik `k` kulcsszó benne van a beírt szövegben, vagy (2) a legalább 5 betűs beírás része a `v`-nek, vagy (3) pontosan a `v` zárójeles rövidítése (pl. „CO”, „NOx”). A lista sorrendjében keres, és egy elemet csak egyszer számol: ha egy kulcsszó egy korábbi elem szövegébe is beleillik, a check.js figyelmeztet.
 
 ## Haladás
-localStorage `kv.v1` (`seen`, `wrong`, `srs`, `g` grind-szintek, `pb` párbaj %, `pir` piramis legjobb, `zh` szimuláció-eredmények, `kurzus` kész leckék, `xp`, `days`), `kv.tts`, `kv.theme`, `kv.kut` (kurzus-út), `kv.khang` (kurzus-hang). SRS: rossz → 2 perc, jó → 10 p, 1 ó, 5 ó, 1 nap, 3 nap.
+localStorage `kv.v1` (`seen`, `wrong`, `srs`, `g` grind-szintek, `pb` párbaj %, `pir` piramis legjobb, `zh` szimuláció-eredmények, `kurzus` kész leckék, `xp`, `days`), `kv.tts`, `kv.theme`, `kv.kut` (kurzus-út), `kv.khang` (kurzus-hang), `kv.rvx` / `kv.rvo` / `kv.rvf` (átnézés: bővebben / kinyitva / szűrő); `S.rev` az átnézés jelölései. SRS: rossz → 2 perc, jó → 10 p, 1 ó, 5 ó, 1 nap, 3 nap.
 
 ## Ellenőrzés módosítás után
 ```

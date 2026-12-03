@@ -1,0 +1,86 @@
+/* 🚆 Átnézés (#/atnezes): kérdés → válasz kártyák, vonaton is jól olvasható, kevés animációval */
+.rv { max-width: 780px; }
+.rv [hidden] { display: none !important; }
+.rv-hero { padding-bottom: 20px; }
+.rv-hero .seg { margin: 14px 4px 0; }
+.rv-off { display: inline-block; margin: 16px auto 0; padding: 6px 14px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 650; }
+.rv-off.ok { background: var(--good-bg); color: var(--good); }
+
+.rv-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.rv-f button { padding: 6px 12px; font-size: 13.5px; }
+
+/* a fejléc alatt ragadó haladás-sáv */
+.rv-bar {
+  position: sticky; top: 56px; z-index: 20; margin: 0 calc(-1 * var(--gutter)) 18px; padding: 8px var(--gutter);
+  background: var(--glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hair);
+}
+.rv-prog { display: flex; height: 5px; border-radius: 5px; background: var(--fill-2); overflow: hidden; }
+.rv-prog i { display: block; height: 100%; transition: width 0.4s var(--ease); }
+.rv-prog .g { background: var(--good); }
+.rv-prog .r { background: var(--warn); }
+.rv-ctl { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.rv-cnt { margin-right: auto; font-size: 14px; font-weight: 550; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rv-cnt b { color: var(--ink); }
+.rv-ctl .chip { padding: 4px 11px; }
+
+/* tételek */
+.rv-sec { margin: 0 0 28px; scroll-margin-top: 120px; }
+.rv-head { display: flex; gap: 12px; align-items: flex-start; margin: 0 2px 12px; }
+.rv-no { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-top: 2px; border-radius: 50%; background: var(--tc); color: #fff; font-size: 14px; font-weight: 700; }
+.rv-head h2 { margin: 0 0 4px; font-size: 21px; line-height: 1.25; letter-spacing: -0.022em; }
+.rv-said { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+
+/* kártyák */
+.rv-card {
+  margin-bottom: 10px; border: 1px solid var(--hair); border-left: 4px solid var(--tc); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-1); overflow: hidden; scroll-margin-top: 120px;
+}
+.rv-card.ok { border-left-color: var(--good); }
+.rv-card.no { border-left-color: var(--warn); }
+.rv-q { display: block; padding: 16px 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rv-q:focus-visible { outline: 2px solid var(--tc); outline-offset: -3px; border-radius: var(--r-lg); }
+.rv-tag { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 650; color: var(--ink-3); }
+.rv-st { margin-left: auto; font-style: normal; white-space: nowrap; }
+.rv-card.ok .rv-st::after { content: '✓ tudtam'; color: var(--good); }
+.rv-card.no .rv-st::after { content: '↺ még nem'; color: var(--warn); }
+.rv-qt { margin: 6px 0 0; font-size: 18px; font-weight: 600; line-height: 1.45; letter-spacing: -0.012em; color: var(--ink); }
+.rv-ab { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.rv-o { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.rv-o li { padding: 5px 10px; border-radius: 10px; background: var(--fill); font-size: 15px; line-height: 1.35; color: var(--ink); }
+.rv-hint { display: block; margin-top: 10px; font-size: 13.5px; font-weight: 650; color: var(--tc); }
+.rv-card.open .rv-hint { display: none; }
+
+.rv-a { padding: 14px 18px 16px; border-top: 1px dashed var(--hair-2); animation: rvIn 0.25s var(--ease); }
+@keyframes rvIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.rv-ans { font-size: 17px; line-height: 1.5; color: var(--ink); }
+.rv-ans p { margin: 0 0 8px; }
+.rv-ans p:last-child { margin-bottom: 0; }
+.rv-ans .ans-list { margin: 0; }
+.rv-ans .ans-list li { margin: 4px 0; }
+.rv-tip { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--tc) 12%, transparent); font-size: 15.5px; line-height: 1.45; }
+.rv-trap { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--warn-bg); font-size: 15px; line-height: 1.45; }
+.rv-trap ul { margin: 4px 0 0; padding-left: 20px; }
+.rv-trap li { margin: 3px 0; }
+.rv-mark { display: flex; gap: 8px; margin-top: 14px; }
+.rv-mark button { flex: 1; height: 46px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; transition: transform 0.15s var(--ease); }
+.rv-mark button:active { transform: scale(0.97); }
+.rv-yes { background: var(--good-bg); color: var(--good); }
+.rv-not { background: var(--warn-bg); color: var(--warn); }
+
+.rv-empty { margin: 30px 0; text-align: center; font-size: 17px; color: var(--ink-2); }
+.rv-nem { margin-top: 26px; padding: 18px 22px; }
+.rv-nem summary { cursor: pointer; font-weight: 650; }
+.rv-nem ul { margin: 10px 0 0; padding-left: 20px; color: var(--ink-2); }
+
+@media (max-width: 600px) {
+  .rv-hero { padding-top: 36px; }
+  .rv-q { padding: 14px 15px; }
+  .rv-a { padding: 12px 15px 14px; }
+  .rv-qt { font-size: 17px; }
+  .rv-head h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-a { animation: none; }
+  .rv-prog i { transition: none; }
+}

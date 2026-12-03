@@ -69,7 +69,7 @@
   /* ---------- Haladás ---------- */
   const KEY = 'kv.v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const S = Object.assign({ seen: {}, wrong: [], best: 0, srs: {}, xp: 0, days: {}, story: {}, pb: {}, coachN: 0, g: {}, pir: { best: 0, n: 0 }, zh: [], kurzus: {} }, load());
+  const S = Object.assign({ seen: {}, wrong: [], best: 0, srs: {}, xp: 0, days: {}, story: {}, pb: {}, coachN: 0, g: {}, pir: { best: 0, n: 0 }, zh: [], kurzus: {}, rev: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* privát mód */ } };
   const today = () => new Date().toLocaleDateString('sv');
   const bump = (ok, xp) => {
@@ -125,7 +125,7 @@
     return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: Object.fromEntries(new URLSearchParams(qs || '')) };
   };
   let cleanup = null;
-  const NAVMAP = { leckek: 'kurzus', lecke: 'kurzus', sztori: 'kurzus', puska: 'kurzus', feladat: 'gyakorlas', grind: 'gyakorlas', zh: 'gyakorlas', piramis: 'gyakorlas', parbaj: 'gyakorlas', villam: 'gyakorlas', kartya: 'gyakorlas', szamok: 'gyakorlas', osszefoglalo: 'gyakorlas' };
+  const NAVMAP = { leckek: 'kurzus', lecke: 'kurzus', sztori: 'kurzus', puska: 'kurzus', feladat: 'gyakorlas', grind: 'gyakorlas', zh: 'gyakorlas', piramis: 'gyakorlas', parbaj: 'gyakorlas', villam: 'gyakorlas', kartya: 'gyakorlas', szamok: 'gyakorlas', osszefoglalo: 'gyakorlas', tanar: 'gyakorlas' };
   const route = () => {
     if (cleanup) { cleanup(); cleanup = null; }
     TTS.stop();
@@ -137,7 +137,7 @@
       home: viewHome, most: viewCoach, leckek: viewLessons, lecke: () => viewLesson(parts[1]), sztori: () => viewStory(parts[1]), puska: () => viewPuska(parts[1]),
       gyakorlas: viewPractice, feladat: () => viewSet(params), grind: () => viewGrind(params), zh: () => viewExam(params), piramis: viewPyramid,
       parbaj: () => (parts[1] ? viewDuel(parts[1]) : viewDuelList()), villam: () => viewSwipe(params), kartya: () => viewFlash(params),
-      szamok: viewNumbers, osszefoglalo: viewSummary, tanar: viewTeacher, kurzus: () => (parts[1] != null ? viewKurzusLesson(parts[1]) : viewKurzus()),
+      szamok: viewNumbers, osszefoglalo: viewSummary, tanar: viewTeacher, atnezes: viewRevise, kurzus: () => (parts[1] != null ? viewKurzusLesson(parts[1]) : viewKurzus()),
     };
     (views[page] || viewHome)();
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -188,7 +188,7 @@
       <section class="hero"><p class="eyebrow">Környezetvédelem · AJNB_KMTM002 · ${esc(z.txt)}</p>
         <h1 class="h-hero word-rise">Holnap <span class="grad-text">ZH.</span> Ma megtanulod.</h1>
         <p class="lead reveal">${STRICT ? `Csak az jön, amiről a tanár <b>kifejezetten mondta, hogy lesz</b> — a hangfelvétel és a ti 11.26-i listátok alapján, abban a formában, ahogy kérdezi: <b>igaz–hamis, párosítás, felsorolás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>.` : `Pontosan arra gyakorolsz, amit a tanár a felvételen mondott: <b>igaz–hamis, párosítás, felsorolás, kakukktojás, fogalom saját szavakkal</b> és a <b>hulladék-piramis (7 pont)</b>. ${BANK.length} feladat, ebből <b>${ZHF.length} 🎯 tanár-kiemelt</b>.`}</p>
-        <div class="btn-row reveal"><a class="btn big-go" href="#/most">▶ Mit csináljak most?</a>${kurHas() ? '<a class="btn alt" href="#/kurzus">🎓 Kurzus</a>' : ''}<a class="btn alt" href="#/tanar">🎯 Mit mondott a tanár?</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
+        <div class="btn-row reveal"><a class="btn big-go" href="#/most">▶ Mit csináljak most?</a>${kurHas() ? '<a class="btn alt" href="#/kurzus">🎓 Kurzus</a>' : ''}<a class="btn alt" href="#/atnezes">🚆 Átnézés</a><a class="btn alt" href="#/tanar">🎯 Mit mondott a tanár?</a><a class="btn alt" href="#/piramis">🔺 Piramis</a></div>
         ${modeSwitch()}</section>
       ${kurBanner()}
       <div class="stats">
@@ -1262,6 +1262,122 @@
     go(1, true);
   }
 
+  /* ---------- 🚆 Átnézés: a ZH-kérdések kérdés → válasz kártyákon, vonatra. A sw.js miatt egy online megnyitás után net nélkül is megy. ---------- */
+  const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { /* nincs tárhely */ } };
+  const revTask = (id) => BY_ID[id] || (PB[id] ? F.fromParbaj(PB[id]) : null);
+  /* ami a kérdéshez a válasz előtt kell: a választható elemek (a sorrendnél ábécérendben, hogy ne árulja el) */
+  const revQ = (f) => {
+    const ul = (xs) => `<ul class="rv-o">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    if (f.tip === 'kk') return ul(f.o);
+    if (f.tip === 'par') return '<p class="rv-ab">Mihez tartozik?</p>' + ul(f.p.map((p) => p[0]));
+    if (f.tip === 'sor') return '<p class="rv-ab">Tedd sorba:</p>' + ul(f.o.slice().sort((a, b) => a.localeCompare(b, 'hu')));
+    if (f.tip === 'abmn') return `<p class="rv-ab"><b>A</b> = ${esc(f.a[0])} · <b>B</b> = ${esc(f.b[0])} · mindkettő · egyik sem</p>` + ul(f.s.map((s) => s[0]));
+    return '';
+  };
+  const revItems = (x) => kOrder().map((i) => {
+    const k = KAJAK[i], u = kLec(i);
+    const cards = (x ? k.ids : k.m || k.ids).map(revTask).filter(Boolean)
+      .map((f) => ({ id: f.id, tag: `${F.ICO[f.tip]} ${F.LBL[f.tip]} · ${F.max(f)} p`, q: f.q, ex: revQ(f), a: F.answer(f), tip: '' }));
+    if (u && u.zh) {
+      const tip = (u.horog ? `<p class="rv-tip">🧠 ${u.horog}</p>` : '') + (u.csapdak && u.csapdak.length ? `<div class="rv-trap"><b>⚠️ Csapdák</b><ul>${u.csapdak.map((c) => `<li>${c}</li>`).join('')}</ul></div>` : '');
+      const dup = cards.find((c) => F.clean(c.q) === F.clean(u.zh.kerdes));
+      if (dup) dup.tip = tip;
+      else cards.push({ id: 'L:' + k.ids[0], tag: '🎓 Kifejtve, ahogy a ZH-n írnád', q: u.zh.kerdes, ex: '', a: u.zh.valasz, tip });
+    }
+    return { i, k, u, cards };
+  });
+  const offBadge = (el) => {
+    if (!el) return;
+    if (location.protocol !== 'https:' || !('caches' in window)) { el.hidden = true; return; }
+    caches.keys().then((ks) => {
+      const ok = ks.some((k) => k.startsWith('kv-'));
+      el.hidden = false;
+      el.classList.toggle('ok', ok);
+      el.textContent = ok ? '✅ Lementve: net nélkül is megnyílik' : '⏳ Mentés offline használatra…';
+      if (!ok) setTimeout(() => el.isConnected && offBadge(el), 2500);
+    }).catch(() => { el.hidden = true; });
+  };
+  function viewRevise() {
+    const x = lsGet('kv.rvx') === '1', mind = KUT === 'mind', open = lsGet('kv.rvo') === '1';
+    let flt = lsGet('kv.rvf');
+    const items = revItems(x), all = items.reduce((a, it) => a + it.cards.length, 0);
+    const other = revItems(!x).reduce((a, it) => a + it.cards.length, 0);
+    const st = (id) => (S.rev[id] == null ? '' : S.rev[id] ? ' ok' : ' no');
+    const card = (c) => `<article class="rv-card${st(c.id)}${open ? ' open' : ''}" data-id="${esc(c.id)}">
+        <div class="rv-q" role="button" tabindex="0" aria-expanded="${open}"><span class="rv-tag">${c.tag}<i class="rv-st"></i></span><p class="rv-qt">${esc(c.q)}</p>${c.ex}<span class="rv-hint">Gondold végig, aztán koppints ▾</span></div>
+        <div class="rv-a"${open ? '' : ' hidden'}><div class="rv-ans">${c.a}</div>${c.tip}
+          <div class="rv-mark"><button class="rv-yes" data-rv="1">✓ Tudtam</button><button class="rv-not" data-rv="0">↺ Még nem</button></div></div></article>`;
+    const sec = ({ i, k, u, cards }, j) => {
+      const t = KT[i] || TEMAK[0];
+      return `<section class="rv-sec" style="--tc:${t.c}"><div class="rv-head"><span class="rv-no">${j + 1}</span><div>
+          <h2>${u ? `${u.ico} ${esc(u.cim)}` : esc(k.s)}</h2><p class="rv-said">${k.ts ? `🎙️ ${esc(k.ts)} ` : ''}${k.l ? '📝 ' : ''}${esc(k.s)}${k.href ? ` <a href="${k.href}">gyakorló ▸</a>` : ''}</p></div></div>
+        ${cards.map(card).join('')}</section>`;
+    };
+    const v = mount(`<div class="wrap rv">
+      <section class="hero rv-hero"><p class="eyebrow">🚆 Átnézés · ${mind ? `mind a ${KAJAK.length} dolog` : 'Kettes-út'} · ${all} kérdés</p>
+        <h1 class="h-hero word-rise">Vonaton is: <span class="grad-text">kérdés, aztán válasz.</span></h1>
+        <p class="lead reveal">A ZH-kérdések ${mind ? 'a tanár sorrendjében' : 'a Kettes-út sorrendjében, a legbiztosabb pontokkal kezdve'}. Gondold végig a választ, koppints, nézd meg, jelöld. Ami ↺, az a <a href="#/feladat?mode=hibak">Hibáim</a> közé is bekerül.</p>
+        <p class="rv-off" id="rvOff" hidden></p>
+        <div class="seg km-seg reveal" role="group" aria-label="Melyik út"><button data-kut=""${mind ? '' : ' class="on"'}>🎯 Kettes-út <small>${KETTES.length}</small></button><button data-kut="mind"${mind ? ' class="on"' : ''}>📚 Mind a ${KAJAK.length}</button></div>
+        <div class="seg km-seg reveal" role="group" aria-label="Mennyi kérdés"><button data-rvx=""${x ? '' : ' class="on"'}>⚡ A lényeg <small>${x ? other : all}</small></button><button data-rvx="1"${x ? ' class="on"' : ''}>📋 Bővebben <small>${x ? all : other}</small></button></div></section>
+      <div class="rv-tools"><div class="seg rv-f" role="group" aria-label="Szűrés">${[['', 'Mind'], ['no', '↺ Még nem'], ['new', '⬜ Új']].map(([k, l]) => `<button data-rvf="${k}"${flt === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
+        <button class="chip${open ? ' on' : ''}" id="rvOpen" aria-pressed="${open}">${open ? '👁 Válaszok kinyitva' : '🙈 Válaszok rejtve'}</button></div>
+      <div class="rv-bar"><div class="rv-prog"><i class="g"></i><i class="r"></i></div>
+        <div class="rv-ctl"><span class="rv-cnt" id="rvCnt"></span><button class="chip" id="rvGo">⬇ Ahol tartok</button></div></div>
+      <div id="rvList">${items.map(sec).join('')}</div>
+      <p class="rv-empty" id="rvEmpty" hidden>Ebben a szűrésben nincs kérdés. 🎉</p>
+      <details class="card rv-nem"><summary>🚫 Amit NEM kérdez (${NEM.length})</summary><ul>${NEM.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>
+      <p class="kur-old">Jelölések: <button class="linkish" id="rvReset">mind törlése</button> · <a href="#/tanar">🎯 A tanár teljes listája</a> · <a href="#/osszefoglalo">📄 Összefoglaló</a></p>
+    </div>`);
+    const cards = $$('.rv-card', v);
+    const count = () => {
+      let ok = 0, no = 0;
+      cards.forEach((c) => { const s = S.rev[c.dataset.id]; if (s === 1) ok++; else if (s === 0) no++; });
+      $('#rvCnt', v).innerHTML = `✓ <b>${ok}</b> · ↺ <b>${no}</b> · ⬜ <b>${cards.length - ok - no}</b>`;
+      $('.rv-prog .g', v).style.width = (ok / cards.length) * 100 + '%';
+      $('.rv-prog .r', v).style.width = (no / cards.length) * 100 + '%';
+    };
+    const shown = (c) => (flt === 'no' ? S.rev[c.dataset.id] === 0 : flt === 'new' ? S.rev[c.dataset.id] == null : true);
+    const filter = () => {
+      cards.forEach((c) => { c.hidden = !shown(c); });
+      $$('.rv-sec', v).forEach((s) => { s.hidden = !$$('.rv-card', s).some((c) => !c.hidden); });
+      $('#rvEmpty', v).hidden = cards.some((c) => !c.hidden);
+      $$('[data-rvf]', v).forEach((b) => b.classList.toggle('on', b.dataset.rvf === flt));
+    };
+    const setOpen = (c, on) => { c.classList.toggle('open', on); $('.rv-a', c).hidden = !on; $('.rv-q', c).setAttribute('aria-expanded', on); };
+    const go = (c) => c && c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    v.addEventListener('click', (e) => {
+      const q = e.target.closest('.rv-q'), m = e.target.closest('[data-rv]'), f = e.target.closest('[data-rvf]'), rx = e.target.closest('[data-rvx]');
+      if (q) { const c = q.parentNode; setOpen(c, !c.classList.contains('open')); return; }
+      if (m) {
+        const c = m.closest('.rv-card'), id = c.dataset.id, ok = m.dataset.rv === '1';
+        S.rev[id] = ok ? 1 : 0;
+        if (revTask(id)) record(id, ok); else save();
+        c.classList.remove('ok', 'no');
+        c.classList.add(ok ? 'ok' : 'no');
+        const nx = cards.slice(cards.indexOf(c) + 1).find(shown);
+        if (!open) setOpen(c, false);
+        count();
+        filter();
+        go(nx);
+        return;
+      }
+      if (f) { flt = f.dataset.rvf; lsSet('kv.rvf', flt); filter(); return; }
+      if (rx) { lsSet('kv.rvx', rx.dataset.rvx); route(); return; }
+      if (e.target.closest('#rvOpen')) { lsSet('kv.rvo', open ? '' : '1'); route(); return; }
+      if (e.target.closest('#rvGo')) { go(cards.find((c) => !c.hidden && S.rev[c.dataset.id] == null) || cards.find((c) => !c.hidden)); return; }
+      if (e.target.closest('#rvReset') && confirm('Törlöd az összes ✓ / ↺ jelölést az átnézésben?')) { S.rev = {}; save(); route(); }
+    });
+    v.addEventListener('keydown', (e) => {
+      const q = e.target.closest && e.target.closest('.rv-q');
+      if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.click(); }
+    });
+    count();
+    filter();
+    offBadge($('#rvOff', v));
+  }
+
   /* ---------- ZH-szimuláció: 60 pont, a tanár formátumában, javítás a végén ---------- */
   function pickW(fs, k, used) {
     const out = [], cand = fs.filter((f) => !used.has(f.id));
@@ -1725,7 +1841,7 @@
   const storyDone = (id) => !!S.story[id] || mastery(topicTasks(id)) >= 70;
   function coachPick() {
     const z = zhInfo();
-    if (!z.past && z.days === 0 && z.h < 2) return { href: '#/osszefoglalo', ic: '📄', c: '#64d2ff', title: 'Utolsó átnézés: összefoglaló', why: 'Már csak pár óra: most ne tanulj újat. Olvasd át a 🎯 felsorolásokat, fogalmakat és a piramist.', perc: 20 };
+    if (!z.past && z.days === 0 && z.h < 2) return { href: '#/atnezes', ic: '🚆', c: '#64d2ff', title: 'Utolsó átnézés: a ZH-kérdések', why: 'Már csak pár óra: most ne tanulj újat. Pörgesd át a kérdéseket a válaszokkal (net nélkül is megy), a piramissal kezdve.', perc: 20 };
     if (S.pir.best < 7 && T.hulladek) return { href: '#/piramis', ic: '🔺', c: '#30d158', title: 'Hulladék-piramis: 7 pont egy rajzért', why: 'A tanár szerint „kapásból 7 pont” — a ZH legolcsóbb pontjai. Építsd fel hibátlanul.', perc: 3 };
     const due = dueIds(), urgent = due.filter((id) => S.srs[id].b <= 1).length;
     if (urgent >= 4 || due.length >= 12) return { href: '#/feladat?mode=most', ic: '🔁', c: '#ff375f', title: `Ismétlés: ${Math.min(Math.max(due.length, 10), 12)} feladat`, why: 'Ezeket most kezded elfelejteni — ilyenkor a legolcsóbb visszahozni őket.', perc: 5 };
@@ -1755,7 +1871,7 @@
       <a class="next-card" href="${p.href}" id="goNext" style="--tc:${p.c}"><div class="nc-ic">${p.ic}</div>
         <div class="nc-body"><div class="nc-k">Most ezt · kb. ${p.perc} perc</div><div class="nc-t">${esc(p.title)}</div><div class="nc-why">${esc(p.why)}</div></div><div class="nc-go" aria-hidden="true">▶</div></a>
       <div class="coach-alt reveal"><span>Inkább mást?</span>
-        ${kurHas() ? '<a class="chip" href="#/kurzus">🎓 Kurzus</a>' : ''}${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
+        ${kurHas() ? '<a class="chip" href="#/kurzus">🎓 Kurzus</a>' : ''}<a class="chip" href="#/atnezes">🚆 Átnézés</a>${STRICT ? '<a class="chip" href="#/grind?k=all">🔥 Tanár-grind</a>' : '<a class="chip" href="#/grind?zh=1">🎯 Grind</a>'}<a class="chip" href="#/piramis">🔺 Piramis</a><a class="chip" href="#/parbaj">⚔️ Párbaj</a><a class="chip" href="#/villam">⚡ Igaz/hamis</a><a class="chip" href="#/feladat?tip=fel&zh=1">✍️ Felsorolások</a><a class="chip" href="#/feladat?mode=most">🔁 Ismétlés (${due})</a><a class="chip" href="#/osszefoglalo">📄 Összefoglaló</a><a class="chip" href="#/zh">⏱️ ZH-szimuláció</a></div>
       <div class="grid grid-2 coach-stats">
         <div class="card reveal"><h3 class="h-card">Mai adag</h3>${FX.ring(Math.min(100, Math.round((todayN / goal) * 100)), `<span class="pct">${todayN}</span>`)}<p class="muted">válasz ma · cél: ${goal}</p></div>
         <div class="card reveal"><h3 class="h-card">Ismétlésre vár</h3><div class="big-n">${due}</div><p class="muted">A rossz válaszokat 2 perc múlva, a jókat egyre ritkábban hozza vissza.</p></div></div>
@@ -1770,6 +1886,7 @@
     const cnt = (tip) => BANK.filter((f) => f.tip === tip).length;
     return `<div class="grid grid-3">
       ${kurHas() ? tile('#/kurzus', '🎓', '#bf5af2', KUT === 'mind' ? 'ZH-kurzus' : 'ZH-kurzus: Kettes-út', `${KUT === 'mind' ? `Mind a ${KAJAK.length} dolog, amit a tanár mondott` : `A legbiztosabb pontok ${KETTES.length} rövid leckében`}: animált videó felolvasással, magyarázat, aztán rövid kérdések, amíg megy.`, `${kurN()} / ${kOrder().length} lecke kész`) : ''}
+      ${tile('#/atnezes', '🚆', '#64d2ff', 'Átnézés (vonatra)', 'A ZH-kérdések kérdés → válasz kártyákon: gondold végig, koppints, jelöld. Egyszer megnyitva net nélkül is megy.', `${Object.keys(S.rev).length} jelölve`)}
       ${STRICT ? tile('#/grind?k=all', '🔥', '#ff453a', 'Tanár-grind', `A tanár ${KAJAK.length} dolga az ő sorrendjében, amíg mind megy. Amit rontasz, visszajön, ami kétszer jó, kiesik. A kész dolgok kipipálódnak.`, `${KAJAK.filter(kDone).length} / ${KAJAK.length} kipipálva`) : ''}
       ${STRICT ? '' : tile('#/grind?zh=1', '🎯', '#ff453a', 'Grind — a tanár kiemeltjei', 'Vegyesen minden ZH-feladattípus abból, amit a tanár említett. Amit rontasz, visszajön; ami kétszer megy, kiesik.', `${gStats(ZHF).m} / ${ZHF.length} megy`)}
       ${tile('#/zh', '⏱️', '#ff9f0a', 'ZH-szimuláció', '60 pont a tanár formátumában: piramis, felsorolás, párosítás, fogalom, igaz–hamis. Javítás és jegy a végén.', S.zh.length ? `legjobb: ${fmt1(Math.max(...S.zh.map((x) => x.p)))} / 60` : 'Főpróba')}
@@ -1812,6 +1929,9 @@
   const tickPill = () => { if (!pill) return; const z = zhInfo(); pill.hidden = z.past; pill.textContent = '⏱ ' + z.short; pill.title = z.txt; };
   tickPill();
   setInterval(tickPill, 30000);
+
+  /* offline: a sw.js eltárolja az oldalt (hang nélkül), így vonaton is megnyílik. file:// és http alatt nem kell. */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* nincs offline */ });
 
   window.addEventListener('hashchange', route);
   route();
