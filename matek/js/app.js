@@ -73,7 +73,7 @@
         <h1 class="h-hero word-rise">${szavak('Matek, lépésről')}<br><span class="dim">${szavak('lépésre.')}</span></h1>
         <p class="lead">Végtelen sok vizsgafeladat, <b>animált levezetéssel</b>. Minden lépésnél látod, <b>miért annyi, amennyi</b> — a tanár menetével és jelölésével.</p>
         <div class="row">
-          <a class="btn" href="#/f/${aj ? aj.id : 'dszorzat'}?s=${M.ujSeed()}">${aj ? 'Folytatás' : 'Kezdjük egy feladattal'}</a>
+          <a class="btn" href="#/f/${(aj || MENO.ajanlott()).id}?s=${M.ujSeed()}">${aj ? 'Folytatás' : 'Kezdjük egy feladattal'}</a>
           <a class="btn ghost" href="#/gyak">Témák</a>
           <button class="btn ghost" data-meno="kereso" aria-label="Keresés">Keresés <kbd>Ctrl K</kbd></button>
         </div>
