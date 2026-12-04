@@ -58,8 +58,8 @@
     c.style.setProperty('--my', e.clientY - r.top + 'px');
   });
   const szavak = (s) => s.split(' ').map((w, i) => `<span class="w" style="animation-delay:${80 + i * 70}ms">${w}</span>`).join(' ');
-  /** Pontszám fél pontra kerekítve, tizedesvesszővel. */
-  const szam = (x) => String(Math.round(x * 2) / 2).replace('.', ',');
+  /** Pontszám fél pontra kerekítve, tizedesponttal (a tulajdonos kérése). */
+  const szam = (x) => String(Math.round(x * 2) / 2);
 
   /* ---------- Kezdőlap ---------- */
   function home() {

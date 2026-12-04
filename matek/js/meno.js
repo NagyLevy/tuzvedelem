@@ -46,6 +46,24 @@
   };
   const link = (t) => `#/f/${t.id}?s=${M.ujSeed()}`;
 
+  /* ---------- Vizsga ---------- */
+  /** A vizsga napja (a tulajdonostól): 2026. december 14. */
+  const VIZSGA = new Date(2026, 11, 14);
+  /** Hány nap van a vizsgáig: 0 = ma, negatív = már elmúlt. Helyi dátummal számol. */
+  MENO.vizsgaig = (d = new Date()) => Math.round((VIZSGA - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  const vizsgaJel = (tag) => {
+    const n = MENO.vizsgaig();
+    const s = n > 1 ? `Vizsga dec. 14. · még ${n} nap` : n === 1 ? 'Holnap vizsga' : n === 0 ? 'Ma van a vizsga. Sok sikert!' : '';
+    return s ? `<${tag} class="mn-vizsga${n <= 3 ? ' kozel' : ''}">${s}</${tag}>` : '';
+  };
+  /** SAJÁT: nincs forrás — napi ütem: a hiányzó jó megoldások elosztva a vizsgáig hátralévő napokra. */
+  const utem = (S) => {
+    const n = MENO.vizsgaig();
+    const kell = MAT.tipusok.reduce((s, t) => s + SZINT - MENO.szint(t.id, S), 0);
+    if (n < 0 || !kell) return '';
+    return ` A vizsgáig még ${kell} jó megoldás hiányzik: napi ${Math.ceil(kell / Math.max(1, n))}.`;
+  };
+
   /* ---------- Kis építőelemek ---------- */
   /** Kör alakú haladásjelző. p: 0…1. */
   MENO.gyuru = (p, meret, belul) => `<svg class="mn-gy${p >= 1 ? ' tele' : ''}" width="${meret}" height="${meret}" viewBox="0 0 40 40" aria-hidden="true">
@@ -95,7 +113,7 @@
       <button class="mn-ma-b mn-ma-ma" data-meno="panel" aria-label="Haladás megnyitása">
         ${MENO.gyuru(st.arany, 76, st.ma >= st.cel ? '✓' : st.ma)}
         <span><span class="eyebrow">Ma</span><span class="mn-nagy">${st.ma}<small> / ${st.cel} feladat</small></span>
-        <span class="muted small">${hatra > 0 ? `Még ${hatra}, és megvan a mai cél.` : 'Megvan a mai cél. Szép munka!'}</span></span>
+        <span class="muted small">${hatra > 0 ? `Még ${hatra}, és megvan a mai cél.` : 'Megvan a mai cél. Szép munka!'}</span>${vizsgaJel('span')}</span>
       </button>
       ${t ? `<a class="mn-ma-b mn-ma-aj" href="${link(t)}" style="--c:${vf.c}">
         <span class="mn-ma-n">${vf.n}</span>
@@ -151,7 +169,7 @@
       <div class="mn-fej">
         ${MENO.gyuru(st.arany, 92, st.ma >= st.cel ? '✓' : st.ma)}
         <div><p class="eyebrow">Ma</p><p class="mn-nagy">${st.ma}<small> / ${st.cel} feladat</small></p>
-          <p class="muted small">${hatra > 0 ? `Még ${hatra}, és megvan a mai cél.` : 'Megvan a mai cél. Szép munka!'}</p></div>
+          <p class="muted small">${hatra > 0 ? `Még ${hatra}, és megvan a mai cél.` : 'Megvan a mai cél. Szép munka!'}</p>${vizsgaJel('p')}</div>
         <button class="icon-btn mn-x" data-meno="zar" aria-label="Bezárás">✕</button>
       </div>
       <div class="mn-blokk">
@@ -161,7 +179,7 @@
       <div class="mn-blokk">
         <div class="mn-bfej"><span>Begyakorolva</span><span>${st.kesz} / ${st.ossz} típus</span></div>
         ${sorok}
-        <p class="muted mn-apro">Egy típus három jó megoldás után számít begyakoroltnak.</p>
+        <p class="muted mn-apro">Egy típus három jó megoldás után számít begyakoroltnak.${utem(st.S)}</p>
       </div>
       <div class="mn-blokk mn-alul">
         <div class="mn-cel"><span class="muted small">Napi cél</span>${CELOK.map((c) => `<button class="chip${c === st.cel ? ' on' : ''}" data-cel="${c}">${c}</button>`).join('')}</div>

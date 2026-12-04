@@ -63,7 +63,7 @@
         { n: 4, pont: 14, s: t`Vizsgálja meg konvexitás szempontjából az $\displaystyle f(x)=x^2-\frac{1}{x}$ függvényt!` },
         { n: 5, pont: 12, reszek: [
           { j: 'a', s: t`Írja fel az $f(x)=\sqrt{x-1}$ függvény $x_0=2$ körüli harmadfokú Taylor-polinomját!` },
-          { j: 'b', s: t`Egy deriválható függvényről a következőket tudjuk.<br>$f(0)=33$, $f(0{,}5)=25$, $f(1)=19$, $f(1{,}5)=14$, $f(2)=10$<br>Határozza meg $f'(0{,}5)$ közelítő értékét a centrális séma, és $f'(2)$ közelítő értékét a visszalépő séma segítségével!` },
+          { j: 'b', s: t`Egy deriválható függvényről a következőket tudjuk.<br>$f(0)=33$, $f(0.5)=25$, $f(1)=19$, $f(1.5)=14$, $f(2)=10$<br>Határozza meg $f'(0.5)$ közelítő értékét a centrális séma, és $f'(2)$ közelítő értékét a visszalépő séma segítségével!` },
         ] },
         { n: 6, pont: 10, reszek: [
           { j: 'a', s: t`$\displaystyle\int\left(x^2-\frac{3}{\sqrt{x}}\right)^2dx=$` },
