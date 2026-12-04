@@ -1,0 +1,198 @@
+/* Matek 1 — „menő” réteg: hangulatfény, haladás (napi cél, sorozat, begyakorlás), gyorskereső, telefonos alsó menü.
+   A matek.css és a nezet.css után töltődik; azok változóit használja. */
+
+/* ---------- Hangulatfény: lassan úszó színfoltok a téma színével ---------- */
+.glow::before, .glow::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; will-change: transform; transition: background 1.2s var(--ease); }
+.glow::before { width: min(48vw, 640px); aspect-ratio: 1; left: 6%; top: 18%; background: color-mix(in srgb, var(--c) 26%, transparent); animation: aur1 26s ease-in-out infinite alternate; }
+.glow::after { width: min(40vw, 520px); aspect-ratio: 1; right: 4%; top: 30%; background: color-mix(in srgb, color-mix(in srgb, var(--c) 45%, #BF5AF2) 20%, transparent); animation: aur2 32s ease-in-out infinite alternate; }
+@keyframes aur1 { from { transform: translate3d(-6%, -4%, 0) scale(1); } to { transform: translate3d(22%, 10%, 0) scale(1.18); } }
+@keyframes aur2 { from { transform: translate3d(8%, 6%, 0) scale(1.1); } to { transform: translate3d(-24%, -8%, 0) scale(.92); } }
+
+/* Kezdőlap: finom pontrács a cím mögött, színátmenet a kiemelt szón */
+.hero.mid { position: relative; }
+.hero.mid::before { content: ''; position: absolute; inset: 0 0 30%; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--line2) 1px, transparent 1.4px); background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 34%, #000 10%, transparent 72%); mask-image: radial-gradient(ellipse 62% 70% at 50% 34%, #000 10%, transparent 72%); }
+.h-hero .dim .w { background: linear-gradient(100deg, var(--k1) 0%, var(--k4) 55%, var(--k5) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+.hero-abra { cursor: crosshair; touch-action: pan-y; }
+.hero-tipp { margin: -8px 0 0; font-size: 13px; color: var(--faint); }
+
+/* Gomb: fény fut át rajta, ha rámutatsz */
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%); background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); }
+@media (hover: hover) { .btn:hover::after { transform: translateX(120%); transition: transform .7s var(--ease); } }
+.btn.ghost::after { background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--fg) 9%, transparent) 50%, transparent 65%); }
+
+/* ---------- Fejléc ---------- */
+/* Az üveghatás a ::before-ra kerül: így a telefonos alsó menü (fixed) a képernyőhöz igazodik, nem a kapszulához. */
+.nav { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nav::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--nav); border: 1px solid var(--line); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+.nav-links a svg { display: none; }
+.nav-links a .r { display: none; }
+.mn-chip { display: inline-flex; align-items: center; gap: 5px; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; border: 0; background: transparent; color: var(--muted); font-weight: 750; font-size: 14px; cursor: pointer; flex: none; font-variant-numeric: tabular-nums; transition: background .2s, color .2s; }
+.mn-chip:hover { background: var(--card2); color: var(--fg); }
+.mn-chip .g0 { fill: none; stroke: var(--line2); stroke-width: 2.6; }
+.mn-chip .g1 { fill: none; stroke: var(--k2); stroke-width: 2.6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 14px 14px; transition: stroke-dasharray .9s var(--ease), stroke .3s; }
+.mn-chip .lang { fill: var(--faint); transition: fill .3s; }
+.mn-chip.eg { color: var(--fg); } .mn-chip.eg .lang { fill: var(--k2); }
+.mn-chip.megvan .g1 { stroke: var(--ok); }
+.mn-chip.ugrik svg { animation: mnUgrik .6s var(--spring); }
+@keyframes mnUgrik { 0% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1); } }
+
+/* ---------- Építőelemek ---------- */
+.mn-gy .g0 { fill: none; stroke: color-mix(in srgb, var(--k2) 16%, var(--card2)); stroke-width: 4.5; }
+.mn-gy .g1 { fill: none; stroke: var(--k2); stroke-width: 4.5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 20px 20px; }
+.mn-gy.tele .g1 { stroke: var(--ok); } .mn-gy.tele .g0 { stroke: color-mix(in srgb, var(--ok) 18%, var(--card2)); }
+.mn-gy text { fill: var(--fg); font: 800 15px var(--display); }
+.mn-pp { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; flex: none; }
+.mn-pp i { width: 7px; height: 7px; border-radius: 50%; background: var(--card3); }
+.mn-pp i.on { background: var(--k2); }
+.mn-pp.kesz i.on { background: var(--ok); }
+.mn-nagy { display: block; margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.1; letter-spacing: -.03em; color: var(--fg); }
+.mn-nagy small { font-size: 15px; font-weight: 650; letter-spacing: 0; color: var(--muted); }
+
+/* ---------- Kezdőlap: „Ma” sáv ---------- */
+.mn-ma-szek { padding-bottom: 56px; }
+.mn-ma { flex-direction: row; gap: 0; padding: 0; overflow: hidden; }
+.mn-ma-b { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 22px 24px; border: 0; background: transparent; color: var(--fg); text-align: left; cursor: pointer; font: inherit; transition: background .25s; }
+.mn-ma-b + .mn-ma-b { border-left: 1px solid var(--line); }
+.mn-ma-b:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); color: var(--fg); }
+.mn-ma-b > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mn-ma-b .eyebrow { font-size: 12px; }
+.mn-ma-aj { flex-grow: 1.25; background: color-mix(in srgb, var(--c) 7%, transparent); }
+.mn-ma-aj:hover { background: color-mix(in srgb, var(--c) 13%, transparent); }
+.mn-ma-n { flex: none; width: 52px; height: 52px; border-radius: 17px; display: grid !important; place-items: center; font-family: var(--display); font-weight: 800; font-size: 26px; background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--ct); }
+.mn-cim { font-family: var(--display); font-weight: 750; font-size: 21px; letter-spacing: -.02em; line-height: 1.15; }
+.mn-nyil { flex: none !important; margin-left: auto; font-size: 22px; color: var(--ct); transition: transform .35s var(--spring); }
+.mn-ma-aj:hover .mn-nyil { transform: translateX(5px); }
+.mn-ma-ossz { justify-content: space-between; }
+.mn-oszl { flex-direction: row !important; align-items: flex-end; gap: 4px !important; height: 44px; flex: none; }
+.mn-oszl i { position: relative; width: 7px; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--tc) 18%, var(--card2)); overflow: hidden; }
+.mn-oszl i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--p); border-radius: 4px; background: var(--tc); }
+
+/* A 8 vizsgafeladat: 4 / 2 / 1 oszlop — sosem marad lyuk a rácsban */
+.vf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .vf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .vf-grid { grid-template-columns: minmax(0, 1fr); } }
+.vf { transition: transform .35s var(--spring), border-color .25s; }
+@media (hover: hover) { .vf-grid .vf:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); } }
+/* begyakorlás: keret fut körbe a szám körül */
+.vf .vf-n { position: relative; }
+.vf .vf-n::before { content: ''; position: absolute; inset: -5px; border-radius: 18px; padding: 2.5px;
+  background: conic-gradient(var(--tc) var(--p, 0%), color-mix(in srgb, var(--tc) 16%, transparent) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.vf .vf-n { margin: 5px 0 0 5px; }
+.vf .vf-tip a { display: inline-flex; align-items: center; gap: 7px; }
+.vf .vf-tip a.kesz { background: color-mix(in srgb, var(--ok) 14%, var(--card2)); }
+.vf .vf-tip .mn-pp i { width: 5px; height: 5px; }
+.vf-kesz { margin-right: 10px; font-size: 12px; font-weight: 700; color: var(--ok); }
+
+/* ---------- Feladat: siker, hiba ---------- */
+.ered-sav { flex-wrap: wrap; }
+.ered-gombok { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ered-sav.ok > span:nth-child(2) { flex: 1 1 220px; }
+.btn .mn-kbd { font-weight: 600; font-size: 12px; opacity: .6; }
+@media (hover: none) { .btn .mn-kbd { display: none; } }
+.btn kbd { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.raz { animation: mnRaz .45s cubic-bezier(.36,.07,.19,.97); }
+@keyframes mnRaz { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+.pill .mn-pp { margin-left: 2px; }
+kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line2); background: var(--card2); color: var(--muted); font: 600 11px Inter, system-ui, sans-serif; }
+
+/* ---------- Lebegő lap ---------- */
+.mn-ov { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 11vh 16px 16px; background: rgba(0,0,0,.52); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: mnBe .2s ease-out both; }
+:root[data-theme="light"] .mn-ov { background: rgba(60,60,67,.28); }
+@keyframes mnBe { from { opacity: 0; } }
+.mn-lap { width: min(100%, 560px); max-height: min(76vh, 720px); display: flex; flex-direction: column; border-radius: 26px; background: var(--card); border: 1px solid var(--line2); box-shadow: var(--shadow); overflow: hidden; animation: mnFel .34s var(--spring) both; }
+@keyframes mnFel { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.mn-nyitva { overflow: hidden; }
+
+/* Kereső */
+.mn-pal-in { display: flex; align-items: center; gap: 12px; padding: 6px 18px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.mn-pal-in input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: transparent; font-size: 18px; color: var(--fg); }
+.mn-pal-in input::placeholder { color: var(--faint); }
+.mn-lista { list-style: none; margin: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mn-e { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 14px; cursor: pointer; }
+.mn-e.on { background: var(--card2); }
+.mn-j { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 16px; background: color-mix(in srgb, var(--tc) 18%, transparent); color: var(--tc); }
+:root[data-theme="light"] .mn-j { color: color-mix(in srgb, var(--tc) 62%, #000); }
+.mn-c { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 650; font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mn-c small { font-weight: 500; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.mn-ures { padding: 26px 16px; text-align: center; color: var(--muted); }
+.mn-lab { margin: 0; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
+
+/* Haladás */
+.mn-panel { width: min(100%, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.mn-fej { display: flex; align-items: center; gap: 18px; padding: 22px 22px 18px; }
+.mn-fej > div { flex: 1; min-width: 0; }
+.mn-fej p { margin: 0; }
+.mn-x { align-self: flex-start; margin: -8px -8px 0 0; }
+.mn-blokk { padding: 16px 22px; border-top: 1px solid var(--line); }
+.mn-bfej { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.mn-sor { display: inline-flex; align-items: center; gap: 5px; }
+.mn-lang { fill: var(--faint); }
+.mn-sor.eg { color: var(--fg); } .mn-sor.eg .mn-lang { fill: var(--k2); }
+.mn-napok { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; }
+.mn-nap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mn-nap i { width: 100%; aspect-ratio: 1; border-radius: 7px; background: var(--card2); position: relative; overflow: hidden; }
+.mn-nap i::after { content: ''; position: absolute; inset: 0; background: var(--k2); opacity: var(--f, 0); }
+.mn-nap.ma i { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--line2); }
+.mn-nap small { font-size: 10px; font-weight: 650; color: var(--faint); }
+.mn-vf { display: grid; grid-template-columns: 22px minmax(0, 1.1fr) minmax(60px, 1fr) 30px; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
+.mn-vf-n { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: color-mix(in srgb, var(--tc) 20%, transparent); color: var(--tc); }
+:root[data-theme="light"] .mn-vf-n { color: color-mix(in srgb, var(--tc) 62%, #000); }
+.mn-vf-c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--fg2); }
+.mn-sav { height: 7px; border-radius: 4px; background: var(--card2); overflow: hidden; }
+.mn-sav i { display: block; height: 100%; border-radius: 4px; background: var(--tc); transition: width .6s var(--ease); }
+.mn-vf-db { text-align: right; font-size: 12px; font-weight: 650; color: var(--faint); font-variant-numeric: tabular-nums; }
+.mn-apro { margin: 10px 0 0; font-size: 12px; }
+.mn-alul { display: flex; flex-direction: column; gap: 14px; }
+.mn-cel { display: flex; align-items: center; gap: 8px; }
+.mn-cel .chip { min-width: 48px; min-height: 36px; }
+.mn-cel .chip.on { border-color: var(--k2); background: color-mix(in srgb, var(--k2) 16%, var(--card)); }
+
+/* Lapváltás: finom áttűnés (View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; animation-timing-function: var(--ease); }
+
+/* ---------- Közepes szélesség ---------- */
+@media (max-width: 900px) {
+  .mn-ma { flex-wrap: wrap; }
+  .mn-ma-aj { order: -1; flex: 1 1 100%; }
+  .mn-ma-b + .mn-ma-b { border-left: 0; }
+  .mn-ma-ma { border-top: 1px solid var(--line); }
+  .mn-ma-ossz { border-top: 1px solid var(--line); border-left: 1px solid var(--line) !important; }
+}
+
+/* ---------- Telefon: felül keskeny fejléc, alul fülsáv ---------- */
+@media (max-width: 760px) {
+  .nav { width: auto; max-width: none; margin: 10px 12px 0; top: 10px; }
+  .nav .brand { margin-right: auto; }
+  .nav-links { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 5px; overflow: visible;
+    border-radius: 26px; background: var(--nav); border: 1px solid var(--line); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 14px 44px rgba(0,0,0,.38); }
+  :root[data-theme="light"] .nav-links { box-shadow: 0 10px 34px rgba(0,0,0,.14); }
+  .nav-links a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 5px 0 4px; border-radius: 21px; font-size: 10.5px; font-weight: 650; }
+  .nav-links a svg { display: block; width: 22px; height: 22px; }
+  .nav-links a .h { display: none; } .nav-links a .r { display: inline; }
+  .nav-links a.on { background: color-mix(in srgb, var(--fg) 11%, transparent); color: var(--fg); }
+  .nav-links a.on svg { color: var(--accent); }
+  .foot { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  .mn-ov { padding: 9vh 10px 10px; }
+  .mn-ov.also { align-items: flex-end; padding: 10px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .mn-ov.also .mn-lap { max-height: 90vh; animation-name: mnAlul; }
+  .mn-vf { grid-template-columns: 22px minmax(0, 1.7fr) minmax(44px, 1fr) 30px; padding: 3px 0; }
+  .mn-lap { border-radius: 24px; }
+  .mn-ma-b { padding: 18px; gap: 14px; }
+  .mn-ma-ossz { border-left: 0 !important; }
+  .mn-ma-ma, .mn-ma-ossz { flex: 1 1 100%; }
+  .hero.mid::before { inset: 0 0 40%; }
+}
+@keyframes mnAlul { from { transform: translateY(60%); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .glow::before, .glow::after { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+@media print {
+  .mn-ma-szek, .mn-ov, .nav-links { display: none !important; }
+}

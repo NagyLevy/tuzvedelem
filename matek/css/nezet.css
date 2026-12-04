@@ -1,0 +1,117 @@
+/* Nézetek: mintavizsgák (#/minta), próbavizsga (#/proba), képletlap (#/kepletlap), rajzos feladat.
+   Csak a matek.css tokenjeire épül, így a világos és a sötét mód magától működik. */
+[hidden] { display: none !important; }
+/* A matek.css .fh szabálya (padding: 56px 0 22px) lenullázza a .wrap oldalsó margóját: a fejléc a szélhez tapadna. */
+.wrap.fh { padding-left: 24px; padding-right: 24px; }
+/* A matek.css section { padding-bottom: 72px } szabályát a .wrap { padding: 0 24px } felülírja: két szakasz közé saját térköz kell. */
+.wrap.tav { padding-top: 56px; }
+/* A .valaszok rács auto oszlopa nem megy a beviteli mező alapszélessége (size=20) alá: 375 px-en 2 px-et kilógna. */
+.valaszok { grid-template-columns: minmax(0, 1fr); }
+
+/* Rajzos feladat (nincs válaszmező) */
+.rajz-tipp { margin: 0; padding: 12px 16px; border-radius: var(--r-s); background: var(--card2); color: var(--fg2); font-weight: 600; font-size: 16px; }
+.rajz-tipp::before { content: '✎ '; color: var(--ct); }
+
+/* ---------- Mintavizsgák: lista ---------- */
+.minta-k { gap: 14px; }
+.minta-betu { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; font-family: var(--display); font-size: 30px; font-weight: 800; background: var(--fg); color: var(--bg); }
+.minta-k .h3 { margin-top: 2px; }
+.minta-k p { margin: 0; }
+.pd-sor { display: grid; grid-template-columns: repeat(8, minmax(0, 32px)); gap: 5px; }
+.pd { aspect-ratio: 1; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 750; color: var(--faint); border: 1.5px dashed var(--line2); }
+.pd.van { border: 0; color: var(--ct); background: color-mix(in srgb, var(--c) 20%, transparent); }
+.cta-k { flex-direction: row; align-items: center; gap: 20px; flex-wrap: wrap; }
+.cta-k > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; }
+.cta-k p { margin: 0; }
+
+/* ---------- Feladatlap (minta és próba) ---------- */
+.lap { display: flex; flex-direction: column; gap: 18px; }
+.lap-f { gap: 18px; padding: 26px 28px; scroll-margin-top: 150px; }
+.lap-fej { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lap-f .vf-n { width: 40px; height: 40px; flex: none; font-size: 20px; color: var(--ct); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.lap-tema { min-width: 0; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ct); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lap-pont { margin-left: auto; flex: none; font-size: 14px; font-weight: 650; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lap-pont.ok { color: var(--ok); } .lap-pont.bad { color: var(--bad); } .lap-pont.felig { color: var(--warn); }
+.lap-szoveg { display: flex; flex-direction: column; gap: 16px; font-size: 18px; line-height: 1.6; overflow-x: auto; overflow-y: hidden; }
+.lap-szoveg p { margin: 0; }
+.lap-szoveg .katex { font-size: 1.12em; }
+.lap-resz { display: flex; align-items: baseline; gap: 10px; }
+.lap-resz .resz-jel { flex: none; margin: 0; }
+.lap-resz-s { min-width: 0; }
+.lap-megj { display: inline-block; margin-left: 22px; color: var(--muted); font-style: italic; font-size: 16px; }
+.lap-gombok { gap: 8px; }
+.lap-meg { display: flex; flex-direction: column; gap: 18px; padding-top: 20px; border-top: 1px solid var(--line); }
+.lap-meg:empty, .lap-lev:empty { display: none; }
+.lap-blokk, .proba-blokk { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lap-blokk-jel { margin: 0; }
+.lap-lev .megoldas { margin-top: 6px; scroll-margin-top: 80px; }
+.lap-lev .megoldas:empty { display: none; }
+.lap-lev .sec-head { margin-bottom: 16px; }
+.lap-ures { padding-top: 20px; padding-bottom: 20px; opacity: .75; }
+.lap-ures p { margin: 0; }
+.lap-valt .chip { min-width: 44px; }
+.lap-lapoz { justify-content: space-between; margin-top: 28px; }
+
+/* ---------- Próbavizsga ---------- */
+.proba-fej .ora { min-width: 4.5ch; }
+.proba-fej.kesz { position: static; }
+.proba-kit { font-variant-numeric: tabular-nums; }
+.proba-resz { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.proba-resz + .proba-resz { padding-top: 20px; border-top: 1px solid var(--line); }
+.proba-blokk .szoveg { font-size: 18px; line-height: 1.55; overflow-x: auto; overflow-y: hidden; }
+.proba-blokk .szoveg .katex-display { padding: 8px 0; }
+.proba-blokk .szoveg .katex-display > .katex { font-size: 1.28em; }
+.proba-blokk .szoveg .resz-jel { vertical-align: baseline; }
+.zarva .vm-gombok { display: none !important; }
+.zarva .vm-in { opacity: .9; cursor: default; }
+.onert { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--fg2); font-weight: 600; font-size: 15px; }
+.onert .chip.on[data-a="jo"] { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
+.onert .chip.on[data-a="rossz"] { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--card)); }
+.proba-ered { margin-bottom: 18px; }
+.proba-ered-k { gap: 14px; }
+.proba-ered-k p { margin: 0; }
+.pontsav small { margin-left: 10px; font-size: .3em; font-weight: 650; letter-spacing: -.01em; color: var(--muted); }
+.vf-eredm { display: flex; flex-wrap: wrap; gap: 8px; }
+.vf-eredm .chip { font-variant-numeric: tabular-nums; }
+.vf-eredm .chip.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); color: var(--ok); }
+.vf-eredm .chip.felig { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); color: var(--warn); }
+.vf-eredm .chip.bad { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); color: var(--bad); }
+.proba-veg { margin-top: 26px; }
+
+/* ---------- Képletlap ---------- */
+.kl-k { gap: 10px; }
+.kl-k h3 { font-family: var(--display); letter-spacing: -.015em; }
+.kl th { padding: 6px 4px; text-align: left; font-size: 13px; font-weight: 650; color: var(--faint); border-bottom: 1px solid var(--line2); }
+.kl td { vertical-align: middle; }
+.kl td .katex { font-size: 1.08em; }
+.kl-sor { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; min-width: 0; }
+.kl-sor + .kl-sor { border-top: 1px solid var(--line); padding-top: 8px; }
+.kl-nev { font-size: 13px; font-weight: 650; color: var(--muted); }
+.kl-tex { overflow-x: auto; overflow-y: hidden; }
+.kl-tex .katex-display { margin: 0; padding: 4px 0; text-align: left; }
+.kl-tex .katex-display > .katex { text-align: left; }
+.kl-szoveg { margin: 0; color: var(--fg2); font-size: 15px; line-height: 1.55; overflow-x: auto; overflow-y: hidden; }
+.kl-forras { margin: auto 0 0; padding-top: 10px; font-size: 13px; line-height: 1.45; color: var(--faint); }
+.kl-forras b { color: var(--muted); font-weight: 650; }
+.kl-csop { margin-top: 8px; }
+.kl-csop + .kl-csop { padding-top: 56px; }
+
+@media (max-width: 640px) {
+  .wrap.fh { padding-left: 16px; padding-right: 16px; }
+  .wrap.tav, .kl-csop + .kl-csop { padding-top: 40px; }
+  .lap-f { padding: 20px 16px; }
+  .lap-tema { white-space: normal; }
+  .kl-tex .katex-display > .katex { font-size: .98em; }
+  .lap-szoveg, .proba-blokk .szoveg { font-size: 17px; }
+  .lap-megj { display: block; margin: 6px 0 0; }
+  .lap-resz { gap: 8px; }
+  .proba-fej { gap: 8px; padding: 8px 12px; }
+  .proba-fej .ora { font-size: 20px; }
+  .minta-betu { width: 48px; height: 48px; font-size: 26px; border-radius: 15px; }
+}
+@media print {
+  :root, :root[data-theme] { --bg: #fff; --bg2: #fff; --card: #fff; --card2: #f2f2f2; --fg: #000; --fg2: #222; --muted: #444; --dim: #444; --faint: #555; --line: rgba(0,0,0,.18); --line2: rgba(0,0,0,.3); color-scheme: light; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .no-print, .vizsga-fej { display: none !important; }
+}
