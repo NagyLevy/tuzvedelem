@@ -314,6 +314,32 @@
       .segl { animation: none; stroke-dashoffset: 0; }
       .bar i em { transition: none; }
     }
+
+    .trkdl { margin-top: 28px; display: flex; gap: 28px; align-items: center; justify-content: space-between; padding: 32px; border-radius: 24px; background: #111; border: 1px solid #222; }
+    .trkdl h3 { font-size: 28px; letter-spacing: -.02em; margin: 6px 0 10px; }
+    .trkdl p { color: var(--text-2, #a1a1a6); max-width: 720px; margin: 0 0 8px; line-height: 1.5; }
+    .trkdl .fine { font-size: 13px; color: var(--text-3, #6e6e73); }
+    .trkdl kbd { font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace; padding: 3px 6px; border-radius: 6px; background: #262626; color: #f5f5f7; border: 1px solid #3a3a3c; }
+    .trkdl .btn { flex: none; display: inline-block; padding: 14px 24px; border-radius: 999px; background: #ffc828; color: #000; font-weight: 600; text-decoration: none; }
+    .trkdl .btn:hover { background: #ffd65c; }
+    @media (max-width: 760px) { .trkdl { flex-direction: column; align-items: flex-start; padding: 24px; } }
+    html.remote .trkdl { display: none; }
+    /* 2. monitor tracker mód (localhost, a tracker.bat szolgálja ki) */
+    html.remote header, html.remote .hero, html.remote #ido, html.remote #terv, html.remote #kodex,
+    html.remote #matek, html.remote footer, html.remote #guide .kicker, html.remote #guide h2,
+    html.remote #guide .sub, html.remote .hint { display: none !important; }
+    html.remote body { background: #000; }
+    html.remote #guide { padding: 20px 0 0 !important; }
+    html.remote .reveal { opacity: 1 !important; transform: none !important; }
+    .trk { display: none; }
+    html.remote .trk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 14px; padding: 10px 16px;
+      border-radius: 14px; background: #141414; border: 1px solid #262626; font-size: 14px; color: #a1a1a6; }
+    .trk b { color: #f5f5f7; font-weight: 600; }
+    .trk kbd { font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace; padding: 4px 7px; border-radius: 6px; background: #262626; color: #f5f5f7; border: 1px solid #3a3a3c; }
+    .trk .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff453a; box-shadow: 0 0 0 4px rgba(255,69,58,.18); }
+    .trk.live .dot { background: #30d158; box-shadow: 0 0 0 4px rgba(48,209,88,.18); }
+    .trk .flash { margin-left: auto; color: var(--accent, #ffc828); font-weight: 600; opacity: 0; transition: opacity .2s; }
+    .trk .flash.on { opacity: 1; transition: none; }
   </style>
 </head>
 <body>
@@ -457,6 +483,16 @@
             </div>
             <p class="hint">Billentyű: ← → lépés, szóköz lejátszás (ha a guide-on van a fókusz)</p>
           </div>
+        </div>
+
+        <div class="trkdl">
+          <div>
+            <p class="kicker">Meccs közben · 2. monitor</p>
+            <h3>Egy gomb, és jön a következő chest.</h3>
+            <p>Töltsd le a trackert, indítsd el, válaszd ki magad, és húzd a guide-ot a második monitorra. Játék közben az <kbd>F8</kbd> a következő chestre lép, az <kbd>F7</kbd> visszalép, az <kbd>F9</kbd> elölről kezdi. A tracker csak a gombnyomást figyeli, mint egy Discord-hotkey: a Fortnite-hoz nem nyúl, a képernyőt nem olvassa, és helyetted semmit nem nyom meg.</p>
+            <p class="fine">Windows. Ha a SmartScreen rákérdez: „További információ” → „Futtatás mindenképp”. A fájl egy olvasható szöveges szkript, Jegyzettömbben megnézheted.</p>
+          </div>
+          <a class="btn" href="tracker.bat" download>tracker.bat letöltése</a>
         </div>
       </div>
     </section>
@@ -754,6 +790,46 @@
       var p0 = Math.min(3, Math.max(1, +(params.get('p') || 1))) - 1;
       pick(p0);
       if (params.get('s')) { st.step = Math.min(R[p0].total + 1, Math.max(0, +params.get('s'))); render(true); }
+
+      // 2. monitor tracker: a tracker.bat a localhoston figyeli az F7/F8/F9 gombot (csak olvas, a játékhoz nem nyúl)
+      var remote = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || params.has('remote');
+      if (remote) {
+        document.documentElement.classList.add('remote');
+        var bar = document.createElement('div');
+        bar.className = 'trk';
+        bar.innerHTML = '<span class="dot"></span><b id="trkst">Tracker: kapcsolódás…</b>' +
+          '<span><kbd>F8</kbd> következő chest</span><span><kbd>F7</kbd> vissza</span><span><kbd>F9</kbd> elölről</span>' +
+          '<span class="flash" id="trkfl"></span>';
+        crew.parentNode.insertBefore(bar, crew);
+        var KEY = 'fn-tracker';
+        try {
+          var sv = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (sv && !params.get('p') && R[sv.p]) pick(sv.p);
+          if (sv && sv.p === st.p && sv.s > 0) { st.step = Math.min(R[st.p].total + 1, sv.s); render(true); }
+        } catch (e) {}
+        var seen = null, flT = null;
+        var flash = function (t) {
+          var f = $('trkfl'); f.textContent = t; f.classList.add('on');
+          clearTimeout(flT); flT = setTimeout(function () { f.classList.remove('on'); }, 700);
+        };
+        var poll = function () {
+          fetch(location.origin + '/state', { cache: 'no-store' }).then(function (res) { return res.json(); }).then(function (k) {
+            bar.classList.add('live'); $('trkst').textContent = 'Tracker él';
+            if (seen && k.boot === seen.boot) {
+              var n = k.next - seen.next, b = k.prev - seen.prev, z = k.reset - seen.reset;
+              if (z > 0) { stop(); $('segs').innerHTML = ''; go(0); flash('↺ elölről'); }
+              if (n > 0 || b > 0) { stop(); go(st.step + n - b); flash(n >= b ? '▶ következő' : '◀ vissza'); }
+            }
+            seen = k;
+          }).catch(function () {
+            bar.classList.remove('live'); $('trkst').textContent = 'Tracker nem fut, indítsd el a tracker.bat-ot';
+          }).then(function () {
+            try { localStorage.setItem(KEY, JSON.stringify({ p: st.p, s: st.step })); } catch (e) {}
+            setTimeout(poll, 100);
+          });
+        };
+        poll();
+      }
       window.__route = { go: go, toggle: toggle, pick: pick, state: st };
     })();
 
