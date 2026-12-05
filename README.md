@@ -31,7 +31,7 @@ A tanár ZH előtti órájának felvétele alapján súlyozva: minden kiemelt an
 **▶ Itt:** https://nagylevy.github.io/tuzvedelem/kornyezetvedelem/ · továbbfejlesztéshez: [`kornyezetvedelem/Claude-nak.md`](kornyezetvedelem/Claude-nak.md)
 
 ## 🏴‍☠️ 1v9 Pirate Spaceglide Maffia Strategy (a `fortnite/` mappában)
-Fortnite Pirate Chest Event guide 3 főnek: három külön drop (Cursed Cavern, Lil' Uzi's Stronghold, Buggy's Beachhead), lépésről lépésre útvonal valódi térképpel és chest-pozíciókkal.
+Fortnite Pirate Chest Event guide a Dark Triadnak (nowaybeni, Benec, dagi): három lowkey route a POI-k közötti résekben (Giant's Spine, Uzi's Ring, Henry's Backdoor), animált lejátszóval chestről chestre, valódi térképpel és chest-pozíciókkal.
 
 **▶ Itt:** https://nagylevy.github.io/tuzvedelem/fortnite/
 
