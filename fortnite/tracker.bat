@@ -52,6 +52,12 @@ Start-Process "http://localhost:$PORT/?p=$who"
 Write-Host ''
 Write-Host '  Megnyitottam a bongeszoben. Huzd at a 2. monitorra, es nyomj F11-et (teljes kepernyo).' -ForegroundColor Green
 Write-Host '  F8 = kovetkezo chest    F7 = vissza    F9 = elolrol'
+Write-Host ''
+Write-Host '  OBS-hez (widget a minimap melle):' -ForegroundColor Yellow
+Write-Host '    Forrasok -> + -> Bongeszo (Browser)'
+Write-Host "    URL:  http://localhost:$PORT/?p=$who&mini=1" -ForegroundColor Cyan
+Write-Host '    Szelesseg 420, magassag 600. Huzd a minimap melle a Display Capture fole.'
+Write-Host ''
 Write-Host '  Ezt az ablakot hagyd nyitva. Kilepes: zard be az ablakot.'
 Write-Host ''
 

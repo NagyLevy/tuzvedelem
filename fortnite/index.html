@@ -324,6 +324,22 @@
     .trkdl .btn:hover { background: #ffd65c; }
     @media (max-width: 760px) { .trkdl { flex-direction: column; align-items: flex-start; padding: 24px; } }
     html.remote .trkdl { display: none; }
+    /* OBS widget mód (?mini=1): csak a térkép + a következő lépés, átlátszó háttérrel */
+    html.mini, html.mini body { background: transparent !important; }
+    html.mini .trk, html.mini #crew, html.mini .rhead, html.mini .prog, html.mini .ctrl, html.mini .vlegend,
+    html.mini .card p, html.mini .note, html.mini .trkdl { display: none !important; }
+    html.remote.mini #guide { padding: 0 !important; }
+    html.mini .side, html.mini .card { min-height: 0 !important; flex: none; }
+    html.mini .wrap-wide { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+    html.mini .player { margin: 0; grid-template-columns: 1fr; gap: 8px; }
+    html.mini .viewport { aspect-ratio: 1 / 1; border-radius: 18px; box-shadow: 0 0 0 2px var(--accent); }
+    html.mini .card { padding: 14px 16px 16px; gap: 10px; border-radius: 18px; background: rgba(12, 12, 12, .86); }
+    html.mini .move { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
+    html.mini .compass { width: 56px; height: 56px; }
+    html.mini .compass svg { width: 34px; height: 34px; }
+    html.mini .move .m { font-size: 36px; }
+    html.mini .move .d { font-size: 16px; }
+    html.mini .card h4 { font-size: 18px; }
     /* 2. monitor tracker mód (localhost, a tracker.bat szolgálja ki) */
     html.remote header, html.remote .hero, html.remote #ido, html.remote #terv, html.remote #kodex,
     html.remote #matek, html.remote footer, html.remote #guide .kicker, html.remote #guide h2,
@@ -795,6 +811,7 @@
       var remote = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || params.has('remote');
       if (remote) {
         document.documentElement.classList.add('remote');
+        if (params.has('mini')) document.documentElement.classList.add('mini');
         var bar = document.createElement('div');
         bar.className = 'trk';
         bar.innerHTML = '<span class="dot"></span><b id="trkst">Tracker: kapcsolódás…</b>' +
