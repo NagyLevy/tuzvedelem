@@ -1,0 +1,42 @@
+/* Villámkártyák (#/kartyak) */
+.ka-wrap { max-width: 760px; }
+.ka-vezer { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+.ka-szuro { flex-wrap: wrap; gap: 8px; }
+.ka-hal { display: flex; align-items: center; gap: 12px; }
+.ka-sav { flex: 1; height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+.ka-sav i { display: block; height: 100%; border-radius: inherit; background: var(--ok); transition: width .6s var(--ease); }
+
+.ka-szin { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.ka-kartya { display: grid; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; perspective: 1600px; -webkit-tap-highlight-color: transparent; }
+.ka-kartya:focus-visible { outline: none; }
+.ka-kartya:focus-visible .ka-lap { outline: 2px solid var(--link); outline-offset: 3px; }
+.ka-lap { grid-area: 1 / 1; min-height: 300px; padding: 26px; border-radius: var(--r-l); background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transition: transform .6s var(--ease); min-width: 0; }
+:root[data-theme="light"] .ka-lap { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.06); }
+.ka-hatul { transform: rotateY(180deg); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.ka-kartya.fordult .ka-elol { transform: rotateY(-180deg); }
+.ka-kartya.fordult .ka-hatul { transform: rotateY(0); }
+@media (prefers-reduced-motion: reduce) { .ka-lap { transition: none; } }
+
+.ka-fejl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ka-pottyok { display: inline-flex; gap: 5px; }
+.ka-pottyok i { width: 8px; height: 8px; border-radius: 50%; background: var(--card3); }
+.ka-pottyok i.on { background: var(--ok); }
+.ka-kerdes { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: clamp(20px, 3.4vw, 26px); line-height: 1.45; font-weight: 550; }
+.ka-kerdes b { font-family: var(--display); font-weight: 700; color: var(--ct); }
+.ka-kerdes .katex { font-size: 1.15em; }
+.ka-tipp { margin: 0; text-align: center; }
+.ka-valasz { flex: 1; display: flex; align-items: center; justify-content: center; overflow-x: auto; overflow-y: hidden; font-size: clamp(17px, 3vw, 22px); }
+.ka-valasz .katex-display { margin: 0; }
+.ka-megj { margin: 0; color: var(--fg2); font-size: 15px; text-align: center; }
+.ka-lap .kl-forras { margin: 0; font-size: 12px; color: var(--faint); }
+
+.ka-gombok { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; opacity: .35; pointer-events: none; transition: opacity .3s; }
+.ka-gombok.on { opacity: 1; pointer-events: auto; }
+.ka-maradt { margin: 0; text-align: center; }
+.ka-vege { align-items: flex-start; }
+
+@media (max-width: 760px) {
+  .ka-lap { min-height: 260px; padding: 20px; border-radius: var(--r-m); }
+}

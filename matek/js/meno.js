@@ -214,7 +214,7 @@
       E.push({ c: t.nev, a: `${vf.n}. feladat · ${vf.cim}`, href: link(t), szin: vf.c, jel: vf.n, k: [t.nev, t.rovid, vf.cim, vf.al, t.leiras, vf.n + '. feladat'].join(' '), sz: MENO.szintJel(t.id, S) });
     });
     [['#/', 'Kezdőlap', ''], ['#/gyak', 'Gyakorlás', 'Témák a vizsga sorrendjében'], ['#/minta', 'Mintavizsgák', 'A négy minta (A–D)'],
-      ['#/proba', 'Próbavizsga', 'Nyolc feladat új számokkal, stopperrel'], ['#/kepletlap', 'Képletek', 'A tananyag képletei']]
+      ['#/proba', 'Próbavizsga', 'Nyolc feladat új számokkal, stopperrel'], ['#/kepletlap', 'Képletek', 'A tananyag képletei'], ['#/kartyak', 'Villámkártyák', 'Deriválási, integrálási szabályok és képletek fejből']]
       .forEach(([href, c, a]) => E.push({ c, a: a || 'Oldal', href, k: c + ' ' + a + ' oldal' }));
     (MAT.mintaLapok || []).forEach((L) => E.push({ c: L.cim, a: 'Mintavizsga megoldással', href: '#/minta/' + L.id, jel: L.id, k: L.cim + ' minta vizsga ' + L.id }));
     if (veletlen) E.push({ c: 'Véletlen feladat', a: 'Bármelyik típusból', href: link(veletlen), jel: '?', k: 'veletlen random barmi feladat' });

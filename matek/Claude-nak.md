@@ -362,3 +362,15 @@ Egy lépés mezői:
 - Telefonon (≤ 760 px) a menü alsó fülsor; a felső sávban csak a márka, a haladás-chip, a kereső és a téma marad.
 - Lapváltás: View Transitions, ahol van. Az `app.js` `route()` 450 ms után átugorja, ha a böngésző nem rajzol, és egy hash-t csak egyszer rajzol ki.
 - A nap helyi idő szerint vált (`MENO.nap()`), nem UTC szerint.
+
+## 8. Villámkártyák (`#/kartyak`: `data/kartyak.js`, `js/kartyak.js`, `css/kartyak.css`)
+
+// SAJÁT: nincs forrás — a kérdések megfogalmazása és a felület szövegei saját szövegek; a képletek a Képletlapról (`js/app.js`, `KL`), ugyanazzal a forrásmegjelöléssel.
+
+- Adat: `window.KARTYAK` = `[{id, t: 'd'|'i', cs, e, h, m?, fe?, fh?, f}]`. Az `id` állandó (ez a haladás kulcsa), ne nevezd át.
+  - `e` előlap (HTML, `$TeX$`), `h` hátlap (TeX, kiemelve), `m` megjegyzés, `f` forrás.
+  - `fe`/`fh`: fordított kártya (a választ mutatja, a függvényt kérdezi). Csak az elemi deriváltaknál és az alapintegráloknál.
+- Ha a Képletlapra új képlet kerül, ide is vegyél fel kártyát ugyanazzal a forrással.
+- Nézet: `KARTYA.mount(host, {toast})` → leállító függvény. Haladás: `localStorage 'mat.kartya'` = `{b: {id: 0…3}, sz, ford}`; 3 „Tudom” után begyakorolt, a „Még nem” 0-ra állít, és 3 kártya múlva újra jön.
+- Billentyűk: szóköz/Enter fordít, → tudom, ← még nem.
+- Ellenőrző: `node check/kartyak.mjs` (a `tools` mappából): minden TeX renderel, egyedi id, minden mező megvan.

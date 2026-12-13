@@ -2,6 +2,7 @@
    Nézetek: #/ (kezdőlap) · #/f/<tipus>?s=<seed> (feladat) · #/gyak (témaválasztó)
             #/minta (a négy mintavizsga) · #/minta/<A–D> (feladatlap megoldással; ?f=<n>: az n. feladat megoldása nyitva)
             #/proba?s=<seed> (próbavizsga) · #/kepletlap (képletek a tananyagból)
+            #/kartyak (villámkártyák: deriválási, integrálási szabályok és képletek; js/kartyak.js)
    SAJÁT: nincs forrás — a felület szövegei (címek, gombok, tippek, súgó- és eredménymondatok) saját szövegek.
    A feladatok szövege a data/minta.js-ből és a generátorokból jön, a képletek forrása a kártyák alján. */
 (function () {
@@ -93,6 +94,7 @@
             ['#/minta', 'A', 'Mintavizsgák', 'A négy minta (A–D), szó szerint. Oldd meg, aztán nézd meg a megoldást.'],
             ['#/proba', '⏱', 'Próbavizsga', 'Nyolc feladat új számokkal, stopperrel. Beadás után pont és levezetés.'],
             ['#/kepletlap', '∑', 'Képletek', 'Ami a tananyagban van, a tanár jelölésével. Mindegyiknél ott a forrás.'],
+            ['#/kartyak', '⇄', 'Villámkártyák', `${window.KARTYA.osszes()} kártya: deriválási és integrálási szabályok, képletek. Fordítsd meg, és jelöld, tudod-e.`],
           ].map(([href, i, c, s]) => `<a class="card reveal feat" href="${href}"><span class="feat-i">${i}</span><h3 class="h3">${c}</h3><p class="muted">${s}</p></a>`).join('')}
         </div>
       </section>
@@ -735,6 +737,22 @@
     reveal(v);
   }
 
+  /* ---------- Villámkártyák ---------- */
+  function kartyak() {
+    setC('#30D158');
+    const v = h('div', 'view');
+    v.innerHTML = `
+      <section class="wrap fh ka-wrap">
+        <p class="eyebrow">Villámkártyák</p>
+        <h1 class="h1">Szabályok, fejből.</h1>
+        <p class="lead">Deriválás és integrálás, a Képletlap képleteiből. Gondold végig, fordítsd meg, és jelöld: <b>tudom</b> vagy <b>még nem</b>.</p>
+        <p class="muted small">Szóköz: fordít · → tudom · ← még nem. Három „tudom” után begyakorolt.</p>
+      </section>
+      <section class="wrap ka-wrap"><div id="kaHost"></div></section>`;
+    app.replaceChildren(v);
+    onLeave(window.KARTYA.mount($('#kaHost', v), { toast }));
+  }
+
   /* ---------- Konfetti ---------- */
   function konfetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -782,6 +800,7 @@
     else if (p[0] === 'minta') { navAkt('/minta'); p[1] ? mintaLap(p[1], q.get('f')) : mintaLista(); }
     else if (p[0] === 'proba') { navAkt('/proba'); proba(q.get('s')); }
     else if (p[0] === 'kepletlap') { navAkt('/kepletlap'); kepletlap(); }
+    else if (p[0] === 'kartyak') { navAkt('/kartyak'); kartyak(); }
     else { navAkt('/'); home(); }
   }
   /** Lapváltás: ahol a böngésző tudja (View Transitions), finom áttűnéssel. */
